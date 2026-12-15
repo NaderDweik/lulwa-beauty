@@ -35,6 +35,7 @@ export const meta: DemoMeta = {
       'Gift card scheduling: a delivery date up to a year ahead, saved list, print one card',
       'Quick search (Ctrl/Cmd+K): services, stylists and looks, Arabic-friendly',
       'Refresh planner: roots, gel and brows due dates from your last visit',
+      'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -53,12 +54,13 @@ export const meta: DemoMeta = {
       'جدولة بطاقات الهدايا: تاريخ إرسال حتى سنة من الآن، وقائمة محفوظة، وطباعة بطاقة واحدة',
       'بحث سريع (Ctrl/Cmd+K): خدمات ومصففات وإطلالات، يتجاهل التشكيل والهمزات',
       'مخطط التجديد: مواعيد الجذور والأظافر الجل والحواجب من آخر زيارة',
+      'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },

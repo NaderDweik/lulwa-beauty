@@ -1,4 +1,6 @@
 ---
+import SiteTools from '../features/site-tools/SiteTools.astro';
+import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import {
   content,
   services,
@@ -924,6 +926,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     <MyBookings lang={lang} />
     <NotFound lang={lang} />
     <QuickSearch lang={lang} />
+    <ComfortSettings lang={lang} />
   </main>
 
   <!-- floating basket bar -->
@@ -994,6 +997,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         <button type="button" class="lu-foot__top" data-lu-top>{t.footer.top}<Icon name="arrow" size={15} /></button>
       </div>
     </div>
+    <SiteTools lang={lang} />
   </footer>
 </div>
 
