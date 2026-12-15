@@ -33,6 +33,7 @@ export const meta: DemoMeta = {
       'Patch-test check: warns when colour or lashes need one first',
       'Group visit planner: friends, services, parallel stylists, finish time',
       'Gift card scheduling: a delivery date up to a year ahead, saved list, print one card',
+      'Quick search (Ctrl/Cmd+K): services, stylists and looks, Arabic-friendly',
       'Refresh planner: roots, gel and brows due dates from your last visit',
     ],
     ar: [
@@ -50,6 +51,7 @@ export const meta: DemoMeta = {
       'فحص اختبار الحساسية: ينبّه إلى الاختبار قبل الصبغة أو الرموش',
       'مخطط الزيارة الجماعية: الصديقات والخدمات والمصففات معاً ووقت الانتهاء',
       'جدولة بطاقات الهدايا: تاريخ إرسال حتى سنة من الآن، وقائمة محفوظة، وطباعة بطاقة واحدة',
+      'بحث سريع (Ctrl/Cmd+K): خدمات ومصففات وإطلالات، يتجاهل التشكيل والهمزات',
       'مخطط التجديد: مواعيد الجذور والأظافر الجل والحواجب من آخر زيارة',
     ],
   },
