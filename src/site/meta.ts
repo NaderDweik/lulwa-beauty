@@ -44,6 +44,7 @@ export const meta: DemoMeta = {
       'Salon classes: live places for the next two weeks, from the site\'s own API',
       'Session booking with a code in one short form',
       'Guests move or cancel a session with a code or a private link',
+      'A staff desk with a safe sign-in and today at a glance',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -71,12 +72,13 @@ export const meta: DemoMeta = {
       'دروس الصالون: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
       'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
+      'مكتب للفريق بتسجيل دخول آمن وملخص لليوم',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy', 'shelf', 'pearls', 'year', 'sessions', 'manage'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy', 'shelf', 'pearls', 'year', 'sessions', 'manage', 'desk'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Product shelf', 'Pearl rewards', 'Year in beauty', 'Salon classes', 'My session booking'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'رف المنتجات', 'مكافآت اللؤلؤ', 'سنتكِ في الجمال', 'دروس الصالون', 'حجز الجلسة'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Product shelf', 'Pearl rewards', 'Year in beauty', 'Salon classes', 'My session booking', 'Salon desk (team)'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'رف المنتجات', 'مكافآت اللؤلؤ', 'سنتكِ في الجمال', 'دروس الصالون', 'حجز الجلسة', 'مكتب الصالون (للفريق)'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
