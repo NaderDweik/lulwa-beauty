@@ -1,4 +1,5 @@
 ---
+import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
@@ -929,6 +930,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     <QuickSearch lang={lang} />
     <ComfortSettings lang={lang} />
     <OfflineApp lang={lang} />
+    <PrivacyCentre lang={lang} />
   </main>
 
   <!-- floating basket bar -->
