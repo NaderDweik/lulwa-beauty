@@ -2,6 +2,8 @@
 
 Hair, colour, nails, brows and bridal in Sweifieh — your whole look in one booking.
 
+**Live demo:** [English](https://naderdweik.github.io/lulwa-beauty/) · [العربية](https://naderdweik.github.io/lulwa-beauty/ar/)
+
 > **Concept project.** Lulwa Beauty Lounge is a fictional business, not a real client. This site was designed and built as a portfolio piece by Nibnee.
 
 ![Lulwa Beauty Lounge, English version](screenshots/en.webp)
