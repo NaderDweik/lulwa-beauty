@@ -2,10 +2,12 @@
 import { content } from '../../site/content';
 import { CARE_SERVICES } from './logic';
 import { strings } from './strings';
+import { en as shelfEn, ar as shelfAr } from '../product-shelf/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
 const s = strings[lang];
+const shelfLink = (lang === 'ar' ? shelfAr : shelfEn).link;
 const t = content[lang];
 ---
 
@@ -42,6 +44,7 @@ const t = content[lang];
     <div class="care__btns">
       <button type="button" class="lu-btn lu-btn--plum" data-care-ics>{s.ics}</button>
       <button type="button" class="lu-btn lu-btn--line" data-care-clear>{s.clear}</button>
+      <a class="lu-btn lu-btn--line" href="#/shelf">{shelfLink}</a>
     </div>
     <p class="care__note">{s.note}</p>
     <p class="care__med">{s.med}</p>
