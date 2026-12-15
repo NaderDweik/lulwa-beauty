@@ -1,0 +1,189 @@
+---
+import { content, lengths, type Length } from '../../site/content';
+import type { HairGoal, ColourGoal, NailGoal, FaceGoal } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const t = content[lang];
+const hairIds: HairGoal[] = ['none', 'blowdry', 'cut', 'treatment', 'updo'];
+const colourIds: ColourGoal[] = ['none', 'roots', 'gloss', 'fullcolour', 'balayage'];
+const nailIds: NailGoal[] = ['none', 'mani', 'gelmani', 'pedi'];
+const faceIds: FaceGoal[] = ['browshape', 'browlam', 'lashlift', 'express', 'facial'];
+const lengthIds: Length[] = lengths;
+---
+
+<section class="lu-wrap hq" id="lu-quiz" aria-labelledby="lu-h-quiz" data-hq data-lang={lang}>
+  <div class="lu-sechead hq__head" data-sr>
+    <div>
+      <p class="lu-kicker">{s.kicker}</p>
+      <h2 class="lu-h2" id="lu-h-quiz">{s.title}</h2>
+    </div>
+    <p class="lu-sechead__aside">{s.lead}</p>
+  </div>
+
+  <form class="hq__form" data-hq-form>
+    <fieldset class="lu-fieldset hq__q">
+      <legend>{s.length}</legend>
+      <div class="lu-checks">
+        {lengthIds.map((id, i) => (
+          <label class="lu-check lu-check--radio">
+            <input type="radio" name="length" value={id} checked={i === 1} />
+            <span>{s.lengthOpts[id]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lu-fieldset hq__q">
+      <legend>{s.hair}</legend>
+      <div class="lu-checks">
+        {hairIds.map((id, i) => (
+          <label class="lu-check lu-check--radio">
+            <input type="radio" name="hair" value={id} checked={i === 0} />
+            <span>{s.hairOpts[id]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lu-fieldset hq__q">
+      <legend>{s.colour}</legend>
+      <div class="lu-checks">
+        {colourIds.map((id, i) => (
+          <label class="lu-check lu-check--radio">
+            <input type="radio" name="colour" value={id} checked={i === 0} />
+            <span>{s.colourOpts[id]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lu-fieldset hq__q">
+      <legend>{s.face}</legend>
+      <div class="lu-checks">
+        {faceIds.map((id) => (
+          <label class="lu-check">
+            <input type="checkbox" name="face" value={id} />
+            <span>{t.svc[id].name}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="lu-fieldset hq__q">
+      <legend>{s.nails}</legend>
+      <div class="lu-checks">
+        {nailIds.map((id, i) => (
+          <label class="lu-check lu-check--radio">
+            <input type="radio" name="nails" value={id} checked={i === 0} />
+            <span>{s.nailsOpts[id]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <button type="submit" class="lu-btn lu-btn--plum hq__go">{s.submit}</button>
+  </form>
+
+  <div class="hq__out" data-hq-out aria-live="polite"></div>
+</section>
+
+<script>
+  import { content, fmtDur, fmtPrice, spec, type Length } from '../../site/content';
+  import { strings } from './strings';
+  import { basketFor, basketHref, stylistsFor, totalOf, type QuizAnswers, type FaceGoal, type HairGoal, type ColourGoal, type NailGoal } from './logic';
+
+  document.querySelectorAll<HTMLElement>('[data-hq]').forEach((root) => {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const t = content[lang];
+    const form = root.querySelector<HTMLFormElement>('[data-hq-form]');
+    const out = root.querySelector<HTMLElement>('[data-hq-out]');
+    if (!form || !out) return;
+
+    const pick = (name: string) => (form.elements.namedItem(name) as RadioNodeList | null)?.value ?? '';
+    const read = (): QuizAnswers => ({
+      length: pick('length') as Length,
+      hair: pick('hair') as HairGoal,
+      colour: pick('colour') as ColourGoal,
+      nails: pick('nails') as NailGoal,
+      face: Array.from(form.querySelectorAll<HTMLInputElement>('input[name="face"]:checked')).map((i) => i.value as FaceGoal),
+    });
+
+    const el = (tag: string, cls?: string, text?: string) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lines = basketFor(read());
+      out.replaceChildren();
+      if (!lines.length) {
+        out.append(el('p', 'hq__none', s.empty));
+        return;
+      }
+      const total = totalOf(lines);
+      const who = stylistsFor(lines);
+      const card = el('div', 'hq__card');
+      card.append(el('h3', 'hq__ct', s.basket));
+
+      const list = el('ul', 'hq__list');
+      for (const l of lines) {
+        const sp = spec(l.id, l.v);
+        const li = el('li', 'hq__item');
+        li.append(el('span', 'hq__name', t.svc[l.id].name + (l.v ? ` (${t.common.lengths[l.v]})` : '')));
+        li.append(el('span', 'hq__meta', `${fmtDur(lang, sp.dur)} · ${fmtPrice(lang, sp.price)}`));
+        list.append(li);
+      }
+      card.append(list);
+      card.append(el('p', 'hq__total', `${s.total}: ${fmtDur(lang, total.dur)} · ${fmtPrice(lang, total.price)}`));
+
+      const btns = el('div', 'hq__btns');
+      if (who.length) card.append(el('p', 'hq__who', s.whoCan + ':'));
+      else card.append(el('p', 'hq__who', s.noOne));
+      for (const id of who) {
+        const name = t.team.list.find((x) => x.id === id)?.name ?? id;
+        const a = el('a', 'lu-btn lu-btn--line', fillName(s.bookWith, name));
+        a.setAttribute('href', basketHref(lines, id));
+        btns.append(a);
+      }
+      const all = el('a', 'lu-btn lu-btn--plum', s.book);
+      all.setAttribute('href', basketHref(lines));
+      btns.append(all);
+      card.append(btns);
+      card.append(el('p', 'hq__note', s.skin));
+      out.append(card);
+      out.setAttribute('tabindex', '-1');
+      out.focus({ preventScroll: true });
+    });
+
+    const fillName = (tpl: string, name: string) => tpl.replace('{name}', name);
+  });
+</script>
+
+<style is:global>
+  .lu .hq { padding-block: clamp(48px, 7vw, 88px) 0; }
+  .lu .hq__head { margin-bottom: clamp(24px, 3vw, 36px); }
+  .lu .hq__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 26px) clamp(20px, 3vw, 40px); align-items: start; }
+  .lu .hq__q { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .lu .hq__q .lu-checks { gap: 8px; }
+  .lu .hq__go { grid-column: 1 / -1; justify-self: start; }
+  .lu .hq__out { margin-top: clamp(28px, 4vw, 44px); scroll-margin-top: var(--head-h); }
+  .lu .hq__out:focus { outline: none; }
+  .lu .hq__card { display: grid; gap: 14px; max-width: 760px; padding: clamp(22px, 3vw, 34px); border-radius: var(--r); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .lu .hq__ct { font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.1; color: var(--plum); }
+  .lu .hq__list { display: grid; }
+  .lu .hq__item { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .lu .hq__name { font-weight: 500; color: var(--plum); }
+  .lu .hq__meta { font-size: 14.5px; color: var(--mute); }
+  .lu .hq__total { font-weight: 500; color: var(--plum); }
+  .lu .hq__btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lu .hq__note { font-size: 13px; font-style: italic; color: var(--mute); }
+  .lu .hq__none { padding: 16px 20px; border-radius: var(--r); background: var(--blush-2); color: var(--ink); }
+  @media (max-width: 720px) { .lu .hq__form { grid-template-columns: minmax(0, 1fr); } }
+</style>

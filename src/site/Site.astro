@@ -36,6 +36,8 @@ import Look from './Look.astro';
 import MapArt from './MapArt.astro';
 import MyBookings from './MyBookings.astro';
 import NotFound from './NotFound.astro';
+import HairQuiz from '../features/hair-quiz/HairQuiz.astro';
+import { strings as quiz } from '../features/hair-quiz/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -359,6 +361,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         <h1 class="lu-ptitle" id="lu-h-services" tabindex="-1" data-rv>{S.title}</h1>
         <p class="lu-lede" data-rv>{S.intro}</p>
       </header>
+
+      <HairQuiz lang={lang} />
 
       <div class="lu-filterbar" data-lu-filterbar>
         <div class="lu-wrap">
@@ -925,6 +929,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
           <ul class="lu-foot__links">
             {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
             <li><a href="#/book">{t.nav.cta}</a></li>
+            <li><a href="#/services">{quiz[lang].footer}</a></li>
           </ul>
         </div>
         <div>
@@ -968,6 +973,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     type PackageId,
   } from './content';
   import { addBooking, isoDay, pointsFor, mountMyBookings } from './bookings';
+  import { parseAdd } from '../features/hair-quiz/logic';
 
   const root = document.querySelector<HTMLElement>('[data-lu]');
   if (root) init(root);
@@ -2038,8 +2044,10 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       const pre = $('[data-lu-prenote]');
       if (pre) pre.hidden = true;
       if (r.view === 'book') {
-        const addP = r.params.get('add');
-        if (addP && isSvc(addP) && !has(addP)) add(addP, lenOf(addP), true);
+        for (const raw of r.params.getAll('add')) {
+          const p = parseAdd(raw);
+          if (p && !has(p.id)) add(p.id, p.v, true);
+        }
         const st = r.params.get('stylist');
         if (st && isSty(st)) {
           if (!items.length || canDo(st)) {
