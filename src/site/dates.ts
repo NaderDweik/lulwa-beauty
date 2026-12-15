@@ -23,3 +23,10 @@ export function localISO(now: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
 }
+
+/** YYYY-MM-DD of a day number (for filling date inputs). Built from UTC parts, so it never shifts a day. */
+export function isoOfDay(day: number): string {
+  const dt = new Date(day * DAY_MS);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${dt.getUTCFullYear()}-${p(dt.getUTCMonth() + 1)}-${p(dt.getUTCDate())}`;
+}
