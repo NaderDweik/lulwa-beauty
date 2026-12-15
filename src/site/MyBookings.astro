@@ -1,0 +1,60 @@
+---
+import { content, type Lang } from './content';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const M = content[lang].my;
+---
+
+<section class="lu-view lu-mine" data-view="my" data-lu-my aria-labelledby="lu-h-my" hidden>
+  <div class="lu-wrap">
+    <div class="lu-sechead" data-sr>
+      <p class="lu-kicker">{M.kicker}</p>
+      <h1 class="lu-h2" id="lu-h-my" tabindex="-1">{M.title}</h1>
+      <p class="lu-lede">{M.intro}</p>
+    </div>
+
+    <div class="lu-mine__points">
+      <div>
+        <span class="lu-mine__pl">{M.pointsLabel}</span>
+        <strong data-lu-my-points>0</strong>
+      </div>
+      <p class="lu-hint">{M.pointsRule}</p>
+    </div>
+
+    <p class="lu-hint" aria-live="polite" data-lu-my-count></p>
+    <ul class="lu-mine__list" data-lu-my-list></ul>
+
+    <div class="lu-mine__empty" data-lu-my-empty hidden>
+      <p class="lu-lede">{M.empty}</p>
+      <a class="lu-btn lu-btn--plum" href="#/book">{M.emptyCta}<Icon name="arrow" size={18} /></a>
+    </div>
+
+    <div class="lu-done__btns">
+      <a class="lu-btn lu-btn--plum" href="#/book">{M.newBooking}</a>
+      <a class="lu-btn lu-btn--line" href="#/">{M.homeLink}</a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .lu-mine { padding-block: clamp(70px, 9vw, 120px); }
+  .lu-mine__points { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-block: 30px 12px; padding: 22px 26px; border-radius: var(--r); background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.55); }
+  .lu-mine__pl { display: block; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mauve, #9a6b84); }
+  .lu-mine__points strong { font-family: var(--fd); font-size: 1.9rem; font-weight: 500; color: var(--plum); }
+  .lu-mine__list { display: grid; gap: 16px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .lu-mine__card { display: grid; gap: 12px; padding: 22px 24px; border-radius: var(--r); background: var(--white); border: 1px solid var(--line); }
+  .lu-mine__card.is-cancelled { opacity: 0.7; }
+  .lu-mine__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+  .lu-mine__code { font-family: var(--fd); font-size: 1.3rem; letter-spacing: 0.08em; color: var(--plum); }
+  .lu-mine__badge { font-size: 12px; padding: 4px 12px; border-radius: 999px; background: var(--plum); color: var(--pearl); }
+  .lu-mine__badge.is-cancelled { background: var(--line); color: var(--ink); }
+  .lu-mine__dl { display: grid; gap: 8px; margin: 0; }
+  .lu-mine__row { display: grid; grid-template-columns: minmax(90px, 130px) 1fr; gap: 12px; font-size: 14px; }
+  .lu-mine__row dt { color: var(--ink); opacity: 0.6; }
+  .lu-mine__row dd { margin: 0; }
+  .lu-mine__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lu-mine__empty { display: grid; justify-items: center; gap: 14px; padding: 44px 0; text-align: center; }
+  @media (max-width: 520px) { .lu-mine__row { grid-template-columns: 1fr; gap: 2px; } }
+</style>

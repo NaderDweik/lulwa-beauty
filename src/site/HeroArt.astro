@@ -1,0 +1,78 @@
+---
+// Hero illustration: pearl arch, profile silhouette with flowing hair, a strand of pearls and soft sparkles.
+interface Props { label: string; }
+const { label } = Astro.props;
+const arch = 'M30 560V230A200 200 0 0 1 430 230V560Z';
+---
+<svg class="lu-heroart" viewBox="0 0 460 560" role="img" aria-label={label}>
+  <defs>
+    <linearGradient id="lu-ha-pearl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdfb" />
+      <stop offset="0.35" stop-color="#f6e4df" />
+      <stop offset="0.7" stop-color="#efcfc8" />
+      <stop offset="1" stop-color="#e3c4a0" />
+    </linearGradient>
+    <radialGradient id="lu-ha-glow" cx="0.3" cy="0.25" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="lu-ha-hair" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#4a1f3d" />
+      <stop offset="0.6" stop-color="#6b2b4c" />
+      <stop offset="1" stop-color="#9a6b84" />
+    </linearGradient>
+    <radialGradient id="lu-ha-bead" cx="0.35" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset="0.6" stop-color="#f3e6dc" />
+      <stop offset="1" stop-color="#d6b47e" />
+    </radialGradient>
+    <clipPath id="lu-ha-clip"><path d={arch} /></clipPath>
+  </defs>
+
+  <!-- outer champagne arch line -->
+  <path d="M14 560V226A216 216 0 0 1 446 226V560" fill="none" stroke="#d6b47e" stroke-width="1.5" />
+  <g clip-path="url(#lu-ha-clip)">
+    <rect width="460" height="560" fill="url(#lu-ha-pearl)" />
+    <rect width="460" height="560" fill="url(#lu-ha-glow)" />
+    <!-- concentric arches -->
+    <g fill="none" stroke="#ffffff" stroke-opacity="0.6">
+      <path d="M80 560V250A150 150 0 0 1 380 250V560" />
+      <path d="M130 560V270A100 100 0 0 1 330 270V560" stroke-opacity="0.4" />
+    </g>
+    <!-- flowing hair (back) -->
+    <path class="lu-ha-hair" d="M196 168c-60 10-92 70-84 146 6 62-14 110-40 160-14 28-20 60-16 86h250c-10-40-30-62-34-104-4-46 30-82 26-150-6-96-54-150-102-138z" fill="url(#lu-ha-hair)" />
+    <!-- hair strands -->
+    <g fill="none" stroke="#efcfc8" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round">
+      <path d="M150 260c-8 60-22 120-58 190" />
+      <path d="M176 250c0 70-16 140-42 230" />
+      <path d="M300 270c8 60 2 120 20 190" />
+    </g>
+    <!-- shoulder + neck in profile (faceless) -->
+    <path d="M122 560c6-60 40-96 96-110l42-8c48 6 84 36 96 118z" fill="#4a1f3d" />
+    <path d="M214 330c6 40 6 80-4 118l56-4c-10-36-12-74-6-112z" fill="#e2b9a8" />
+    <path d="M196 214c-6 52 4 100 34 126 20 18 48 14 62-6 10-14 12-26 18-36 6-2 12-6 10-12l-10-16c4-12 6-28 2-44-10-40-44-58-80-50-18 4-32 18-36 38z" fill="#e2b9a8" />
+    <!-- front hair sweep -->
+    <path d="M190 236c-2-50 34-80 78-74 30 4 50 26 50 52-18-26-50-30-76-16-20 12-34 28-52 38z" fill="url(#lu-ha-hair)" />
+    <path d="M196 222c-16 40-14 92 6 150 6 18 2 40-10 56 30-14 34-44 30-72-4-34-8-80-26-134z" fill="url(#lu-ha-hair)" opacity="0.92" />
+    <!-- pearl earring -->
+    <circle class="lu-ha-ear" cx="258" cy="300" r="8" fill="url(#lu-ha-bead)" stroke="#d6b47e" stroke-width="0.8" />
+    <!-- pearl necklace -->
+    <g class="lu-ha-strand" fill="url(#lu-ha-bead)" stroke="#d6b47e" stroke-width="0.6">
+      <circle cx="206" cy="452" r="6" /><circle cx="219" cy="460" r="6" /><circle cx="233" cy="465" r="6" />
+      <circle cx="247" cy="467" r="6" /><circle cx="261" cy="465" r="6" /><circle cx="275" cy="460" r="6" />
+      <circle cx="288" cy="452" r="6" />
+    </g>
+  </g>
+  <path d={arch} fill="none" stroke="#4a1f3d" stroke-opacity="0.14" stroke-width="2" />
+
+  <!-- floating pearls + sparkles outside the arch -->
+  <g class="lu-ha-float">
+    <circle cx="420" cy="120" r="14" fill="url(#lu-ha-bead)" stroke="#d6b47e" stroke-width="0.8" />
+    <circle cx="44" cy="300" r="9" fill="url(#lu-ha-bead)" stroke="#d6b47e" stroke-width="0.8" />
+    <circle cx="438" cy="400" r="6" fill="url(#lu-ha-bead)" stroke="#d6b47e" stroke-width="0.8" />
+  </g>
+  <g class="lu-ha-spark" fill="#d6b47e">
+    <path d="M70 110c1.6 12 6.4 16.8 18 18-11.6 1.6-16.4 6.4-18 18-1.6-11.6-6.4-16.4-18-18 11.6-1.2 16.4-6 18-18z" />
+    <path d="M392 236c1 7 4 10 11 11-7 1-10 4-11 11-1-7-4-10-11-11 7-1 10-4 11-11z" />
+  </g>
+</svg>

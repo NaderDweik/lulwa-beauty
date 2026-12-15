@@ -1,0 +1,57 @@
+---
+// Stylised (fictional) Sweifieh map: Wakalat Street, a park, and the Lulwa pin.
+interface Props { label: string; wakalat: string; street: string; park: string; pin: string; }
+const { label, wakalat, street, park, pin } = Astro.props;
+const PLUM = '#4a1f3d';
+---
+<svg class="lu-map" direction="ltr" viewBox="0 0 520 360" role="img" aria-label={label}>
+  <rect width="520" height="360" fill="#f6ece6" />
+  <g fill="#efe0d8">
+    <rect x="18" y="18" width="120" height="78" rx="14" />
+    <rect x="160" y="18" width="96" height="120" rx="14" />
+    <rect x="326" y="14" width="80" height="88" rx="14" />
+    <rect x="424" y="14" width="80" height="120" rx="14" />
+    <rect x="18" y="232" width="128" height="110" rx="14" />
+    <rect x="326" y="232" width="74" height="110" rx="14" />
+    <rect x="420" y="214" width="84" height="128" rx="14" />
+    <rect x="18" y="118" width="104" height="92" rx="14" />
+  </g>
+  <!-- park -->
+  <path d="M170 244c24-18 62-16 76 6 12 22 2 56-24 68-30 12-60 0-64-26-2-20 2-36 12-48z" fill="#e3d6c1" />
+  <g fill="#b9a27a" opacity="0.7">
+    <circle cx="192" cy="266" r="9" /><circle cx="214" cy="282" r="7" /><circle cx="188" cy="292" r="6" /><circle cx="226" cy="262" r="5" />
+  </g>
+  <text x="206" y="344" text-anchor="middle" font-size="12" font-weight="600" fill="#8a7553">{park}</text>
+
+  <!-- roads -->
+  <g fill="none" stroke="#fffdfb" stroke-linecap="round">
+    <path d="M-10 214C120 206 220 196 300 180s150-36 230-46" stroke-width="22" />
+    <path d="M300 -10V370" stroke-width="16" />
+    <path d="M150 -10c4 70 2 140-6 230" stroke-width="12" />
+    <path d="M300 180l120-40" stroke-width="12" />
+  </g>
+  <path d="M-10 214C120 206 220 196 300 180s150-36 230-46" fill="none" stroke="#efcfc8" stroke-width="2" stroke-dasharray="10 10" />
+  <text font-size="12.5" font-weight="700" fill={PLUM} opacity="0.7">
+    <textPath href="#lu-map-wak" startOffset="18%">{wakalat}</textPath>
+  </text>
+  <path id="lu-map-wak" d="M-10 204C120 196 220 186 300 170" fill="none" />
+  <text x="312" y="70" font-size="12" font-weight="600" fill={PLUM} opacity="0.6" transform="rotate(90 312 70)">{street}</text>
+
+  <!-- walking route -->
+  <path class="lu-map-route" d="M300 196v58l40 18" fill="none" stroke="#9a6b84" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 9" />
+
+  <!-- pin -->
+  <g transform="translate(352 278)">
+    <ellipse cx="0" cy="3" rx="16" ry="5" fill={PLUM} opacity="0.15" />
+    <path d="M0 0C-16-18-24-28-24-44a24 24 0 1 1 48 0c0 16-8 26-24 44Z" fill={PLUM} />
+    <circle cx="0" cy="-44" r="10" fill="#fbf6f1" />
+    <circle cx="-3" cy="-47" r="3" fill="#fff" />
+    <rect x="-44" y="-102" width="88" height="30" rx="15" fill="#fbf6f1" stroke={PLUM} stroke-width="1.2" />
+    <text x="0" y="-82" text-anchor="middle" font-size="14" font-weight="700" fill={PLUM}>{pin}</text>
+  </g>
+
+  <g transform="translate(486 320)" stroke={PLUM} stroke-width="1.4" fill="none" opacity="0.5">
+    <circle r="15" />
+    <path d="M0-10 4 4 0 1-4 4Z" fill={PLUM} stroke="none" />
+  </g>
+</svg>

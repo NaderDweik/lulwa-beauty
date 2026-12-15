@@ -1,0 +1,2943 @@
+---
+import {
+  content,
+  services,
+  serviceIds,
+  catIds,
+  lengths,
+  stylists,
+  stylistIds,
+  combos,
+  lookbook,
+  giftAmounts,
+  giftDesigns,
+  giftServiceIds,
+  packageIds,
+  packagePrices,
+  fromPrice,
+  spec,
+  comboTotals,
+  fill,
+  fmtPrice,
+  fmtFrom,
+  fmtDur,
+  type ServiceId,
+  type StylistId,
+  type LookKind,
+} from './content';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Portrait from './Portrait.astro';
+import HeroArt from './HeroArt.astro';
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+const ph = photosFor('lulwa-beauty');
+import Look from './Look.astro';
+import MapArt from './MapArt.astro';
+import MyBookings from './MyBookings.astro';
+import NotFound from './NotFound.astro';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const t = content[lang];
+const isAr = lang === 'ar';
+const H = t.home;
+const S = t.servicesPage;
+const G = t.gift;
+const B = t.book;
+const svcName = (id: ServiceId) => t.svc[id].name;
+const price = (n: number) => fmtPrice(lang, n);
+const dur = (n: number) => fmtDur(lang, n);
+const defaultSpec = (id: ServiceId) => spec(id, services[id].variants ? 'medium' : null);
+const priceLabel = (id: ServiceId) => (services[id].variants ? fmtFrom(lang, fromPrice(id)) : price(services[id].price));
+const byCat = (cat: string) => serviceIds.filter((id) => services[id].cat === cat);
+const weekdayLong = isAr
+  ? ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+  : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const sigLook: Partial<Record<ServiceId, LookKind>> = { balayage: 'balayage', facial: 'glow', gelmani: 'nails', browlam: 'brows' };
+const lookCats = ['all', 'hair', 'colour', 'nails', 'brows', 'skin', 'bridal'] as const;
+const quickIds: ServiceId[] = ['blowdry', 'gelmani', 'browshape', 'express', 'gloss', 'pedi'];
+const roman = ['I', 'II', 'III', 'IV'];
+const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
+---
+
+<div class="lu" data-lu data-lang={lang}>
+  <a class="lu-skip" href="#lu-main">{t.nav.skip}</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="lu-head" data-lu-head>
+    <div class="lu-head__in">
+      <a class="lu-logo" href="#/" aria-label={t.brand.homeLabel}>
+        <Logo lang={lang} size={44} />
+      </a>
+
+      <nav class="lu-nav" aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i) => (
+            <li><a href={i.href} data-lu-nav={i.id}>{i.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="lu-head__act">
+        <a class="lu-basket" href="#/book" data-lu-basket aria-label={t.nav.basketEmpty}>
+          <Icon name="bag" size={22} />
+          <span class="lu-basket__n" data-lu-count hidden>0</span>
+        </a>
+        <a class="lu-btn lu-btn--plum lu-head__cta" href="#/book">{t.nav.cta}</a>
+        <button class="lu-burger" type="button" aria-expanded="false" aria-controls="lu-menu" data-lu-burger>
+          <span class="lu-burger__lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="lu-sr" data-lu-burger-label>{t.nav.menu}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="lu-menu" id="lu-menu" data-lu-menu hidden>
+      <nav aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i, n) => (
+            <li>
+              <a href={i.href} data-lu-nav={i.id}>
+                <span class="lu-menu__n" aria-hidden="true">{roman[n] ?? 'V'}</span>
+                <span>{i.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a class="lu-btn lu-btn--plum lu-btn--block" href="#/book">{t.nav.cta}<Icon name="arrow" size={18} /></a>
+      <p class="lu-menu__foot">{t.footer.hours[0].d} · {t.footer.hours[0].t}</p>
+    </div>
+  </header>
+
+  <main id="lu-main" class="lu-main" tabindex="-1">
+    <!-- ================= HOME ================= -->
+    <section class="lu-view" data-view="home" aria-labelledby="lu-h-home">
+      <div class="lu-hero">
+        <div class="lu-wrap lu-hero__grid">
+          <div class="lu-hero__text">
+            <p class="lu-kicker" data-rv>{H.kicker}</p>
+            <h1 class="lu-hero__title" id="lu-h-home" tabindex="-1">
+              <span class="lu-hero__l"><span data-hl>{H.hero[0]}</span></span>
+              <span class="lu-hero__l lu-hero__l--em"><em data-hl>{H.hero[1]}</em></span>
+            </h1>
+            <p class="lu-hero__sub" data-rv>{H.sub}</p>
+            <div class="lu-hero__ctas" data-rv>
+              <a class="lu-btn lu-btn--plum lu-btn--lg" href="#/book">{H.ctaPrimary}<Icon name="arrow" size={18} /></a>
+              <a class="lu-btn lu-btn--line lu-btn--lg" href="#/services">{H.ctaSecondary}</a>
+            </div>
+            <p class="lu-hero__rating" data-rv>
+              <span class="lu-stars" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Icon name="star" size={15} />)}</span>
+              {H.rating}
+            </p>
+          </div>
+          <figure class="lu-hero__art" data-lu-heroart>
+            {ph.hero ? (
+              <div class="lu-heroart lu-heroart--ph">
+                <Photo p={ph.hero} lang={lang} priority ar={460 / 560} width={470} sizes="(min-width: 900px) 470px, 90vw" />
+              </div>
+            ) : <HeroArt label={H.heroArt} />}
+            <figcaption class="lu-hero__chip" data-lu-chip>
+              <span class="lu-hero__chip-k">{H.chipLabel}</span>
+              <strong>{H.chipTitle}</strong>
+              <span class="lu-hero__chip-m"><Icon name="clock" size={14} />{H.chipMeta}</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <section class="lu-wrap lu-how" aria-labelledby="lu-h-how">
+        <div class="lu-sechead lu-sechead--center" data-sr>
+          <p class="lu-kicker">{H.howKicker}</p>
+          <h2 class="lu-h2" id="lu-h-how">{H.howTitle}</h2>
+        </div>
+        <ol class="lu-how__list">
+          {H.how.map((s, i) => (
+            <li class="lu-how__item" data-sr>
+              <span class="lu-how__n" aria-hidden="true">{roman[i]}</span>
+              <h3>{s.t}</h3>
+              <p>{s.b}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="lu-wrap lu-sig" aria-labelledby="lu-h-sig">
+        <div class="lu-sechead" data-sr>
+          <div>
+            <p class="lu-kicker">{H.sigKicker}</p>
+            <h2 class="lu-h2" id="lu-h-sig">{H.sigTitle}</h2>
+          </div>
+          <a class="lu-link" href="#/services">{H.sigLink}<Icon name="arrow" size={16} /></a>
+        </div>
+        <ul class="lu-sig__grid">
+          {H.sigIds.map((id) => {
+            const sp = defaultSpec(id);
+            return (
+              <li class="lu-sigcard" data-sr>
+                <div class="lu-sigcard__art">
+                  <Look lang={lang} kind={sigLook[id] ?? 'glow'} uid={`lu-sig-${id}`} label={H.looks[sigLook[id] ?? 'glow']} />
+                </div>
+                <p class="lu-sigcard__cat">{t.cats[services[id].cat].name}</p>
+                <h3 class="lu-sigcard__name">{svcName(id)}</h3>
+                <p class="lu-sigcard__desc">{t.svc[id].desc}</p>
+                <div class="lu-sigcard__foot">
+                  <span class="lu-meta"><Icon name="clock" size={15} />{dur(sp.dur)}</span>
+                  <span class="lu-sigcard__price">{priceLabel(id)}</span>
+                </div>
+                <button type="button" class="lu-add" data-lu-add={id} aria-pressed="false" aria-label={fill(S.addLabel, { name: svcName(id) })}>
+                  <span class="lu-add__i" aria-hidden="true"><Icon name="plus" size={16} /></span>
+                  <span data-lu-add-t>{t.common.add}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section class="lu-combos" aria-labelledby="lu-h-combos">
+        <div class="lu-wrap">
+          <div class="lu-sechead" data-sr>
+            <div>
+              <p class="lu-kicker">{H.combosKicker}</p>
+              <h2 class="lu-h2" id="lu-h-combos">{H.combosTitle}</h2>
+            </div>
+            <p class="lu-sechead__aside">{H.combosBody}</p>
+          </div>
+          <ul class="lu-combos__grid">
+            {combos.map((c, i) => {
+              const tot = comboTotals(c.items);
+              return (
+                <li class="lu-combo" data-sr>
+                  <span class="lu-combo__n" aria-hidden="true">0{i + 1}</span>
+                  <h3 class="lu-combo__t">{H.combos[c.id].t}</h3>
+                  <p class="lu-combo__b">{H.combos[c.id].b}</p>
+                  <ul class="lu-combo__items">
+                    {c.items.map(([id, v]) => (
+                      <li>
+                        <span>{svcName(id)}{v && <small> · {t.common.lengths[v]}</small>}</span>
+                        <span>{price(spec(id, v).price)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p class="lu-combo__tot">
+                    <span><Icon name="clock" size={15} />{dur(tot.dur)}</span>
+                    <strong>{price(tot.price)}</strong>
+                  </p>
+                  <button type="button" class="lu-btn lu-btn--pearl lu-btn--block" data-lu-combo={c.id}>
+                    {H.comboAdd}<Icon name="plus" size={16} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section class="lu-wrap lu-lookbook" aria-labelledby="lu-h-look">
+        <div class="lu-sechead" data-sr>
+          <div>
+            <p class="lu-kicker">{H.lookKicker}</p>
+            <h2 class="lu-h2" id="lu-h-look">{H.lookTitle}</h2>
+          </div>
+          <div class="lu-chips" role="group" aria-labelledby="lu-h-look">
+            {lookCats.map((c) => (
+              <button type="button" class="lu-chip" data-lu-lookf={c} aria-pressed={c === 'all' ? 'true' : 'false'}>
+                {c === 'all' ? H.lookAll : c === 'bridal' ? H.lookBridal : t.cats[c].name}
+              </button>
+            ))}
+          </div>
+        </div>
+        <ul class="lu-looks" data-lu-looks>
+          {lookbook.map((l, i) => (
+            <li class:list={['lu-lookitem', i === 0 && 'lu-lookitem--tall', i === 5 && 'lu-lookitem--tall']} data-cat={l.cat} data-sr>
+              <figure>
+                <div class="lu-lookitem__art"><Look lang={lang} kind={l.kind} uid={`lu-lb-${l.kind}`} label={H.looks[l.kind]} /></div>
+                <figcaption>
+                  <span>{H.looks[l.kind]}</span>
+                  <small>{l.cat === 'bridal' ? H.lookBridal : t.cats[l.cat].name}</small>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+        <p class="lu-note">{H.lookNote}</p>
+      </section>
+
+      <section class="lu-reviews" aria-labelledby="lu-h-rev">
+        <div class="lu-wrap">
+          <div class="lu-sechead lu-sechead--center" data-sr>
+            <p class="lu-kicker">{H.reviewsKicker}</p>
+            <h2 class="lu-h2" id="lu-h-rev">{H.reviewsTitle}</h2>
+          </div>
+          <div class="lu-chips lu-revf" role="group" aria-label={H.revFilterLabel}>
+            <button type="button" class="lu-chip" data-lu-revf="all" aria-pressed="true">{H.revAll}</button>
+            <button type="button" class="lu-chip" data-lu-revf="5" aria-pressed="false">{H.rev5}</button>
+            <button type="button" class="lu-chip" data-lu-revf="4" aria-pressed="false">{H.rev4}</button>
+          </div>
+          <p class="lu-revf__count" aria-live="polite" data-lu-revcount></p>
+          <ul class="lu-reviews__grid">
+            {H.reviews.map((r) => (
+              <li data-sr data-lu-rev data-rating={r.rating}>
+                <figure class="lu-review">
+                  <span class="lu-stars" aria-hidden="true">{[0, 1, 2, 3, 4].map(() => <Icon name="star" size={14} />)}</span>
+                  <blockquote><p>{q(r.q)}</p></blockquote>
+                  <figcaption><strong>{r.n}</strong><span>{r.s}</span></figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <p class="lu-revf__empty" data-lu-revempty hidden>{H.revEmpty}</p>
+        </div>
+      </section>
+
+      <section class="lu-wrap" aria-labelledby="lu-h-giftband">
+        <div class="lu-giftband" data-sr>
+          <div class="lu-giftband__text">
+            <p class="lu-kicker">{H.giftKicker}</p>
+            <h2 class="lu-h2" id="lu-h-giftband">{H.giftTitle}</h2>
+            <p class="lu-lede">{H.giftBody}</p>
+            <a class="lu-btn lu-btn--plum" href="#/gift">{H.giftCta}<Icon name="gift" size={18} /></a>
+          </div>
+          <div class="lu-giftband__cards" aria-hidden="true">
+            <div class="lu-gcard lu-gcard--mini" data-design="plum">
+              <span class="lu-gcard__brand">{t.brand.name}</span>
+              <span class="lu-gcard__val">{price(50)}</span>
+            </div>
+            <div class="lu-gcard lu-gcard--mini" data-design="pearl">
+              <span class="lu-gcard__brand">{t.brand.name}</span>
+              <span class="lu-gcard__val">{price(100)}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="lu-wrap lu-faq" aria-labelledby="lu-h-faq">
+        <div class="lu-faq__head" data-sr>
+          <p class="lu-kicker">{H.faqKicker}</p>
+          <h2 class="lu-h2" id="lu-h-faq">{H.faqTitle}</h2>
+        </div>
+        <div class="lu-faq__list">
+          {H.faq.map((f) => (
+            <details class="lu-faq__item" data-sr>
+              <summary>{f.q}<span class="lu-faq__x" aria-hidden="true"></span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section class="lu-wrap lu-visit" aria-labelledby="lu-h-visit">
+        <div class="lu-visit__map" data-sr>
+          <MapArt label={H.mapLabel} wakalat={H.mapWakalat} street={H.mapStreet} park={H.mapPark} pin={H.mapPin} />
+        </div>
+        <div class="lu-visit__info" data-sr>
+          <p class="lu-kicker">{H.visitKicker}</p>
+          <h2 class="lu-h2" id="lu-h-visit">{H.visitTitle}</h2>
+          <p class="lu-lede">{H.visitBody}</p>
+          <address class="lu-visit__addr">
+            <span><Icon name="pin" size={18} />{t.footer.address[0]}<br />{t.footer.address[1]}</span>
+            <span><Icon name="phone" size={18} /><span dir="ltr">{t.footer.phone}</span></span>
+          </address>
+          <dl class="lu-hours">
+            {t.footer.hours.map((h) => (
+              <div><dt>{h.d}</dt><dd>{h.t}</dd></div>
+            ))}
+          </dl>
+          <div class="lu-visit__btns">
+            <button type="button" class="lu-btn lu-btn--plum" data-lu-info="directions"><Icon name="pin" size={18} />{H.directions}</button>
+            <button type="button" class="lu-btn lu-btn--line" data-lu-info="whatsapp"><Icon name="whatsapp" size={18} />{H.whatsapp}</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= SERVICES + BRIDAL ================= -->
+    <section class="lu-view" data-view="services" aria-labelledby="lu-h-services" hidden>
+      <header class="lu-wrap lu-phead">
+        <p class="lu-kicker" data-rv>{S.kicker}</p>
+        <h1 class="lu-ptitle" id="lu-h-services" tabindex="-1" data-rv>{S.title}</h1>
+        <p class="lu-lede" data-rv>{S.intro}</p>
+      </header>
+
+      <div class="lu-filterbar" data-lu-filterbar>
+        <div class="lu-wrap">
+          <div class="lu-chips lu-chips--scroll" role="group" aria-label={S.filterLabel}>
+            <button type="button" class="lu-chip" data-lu-catf="all" aria-pressed="true">{S.all} <small>{serviceIds.length}</small></button>
+            {catIds.map((c) => (
+              <button type="button" class="lu-chip" data-lu-catf={c} aria-pressed="false">{t.cats[c].name} <small>{byCat(c).length}</small></button>
+            ))}
+            <a class="lu-chip lu-chip--bridal" href="#/services?s=bridal"><Icon name="sparkle" size={15} />{S.bridalKicker}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="lu-wrap lu-menu-list">
+        {catIds.map((c) => (
+          <section class="lu-cat" data-lu-cat={c} aria-labelledby={`lu-h-cat-${c}`}>
+            <header class="lu-cat__head" data-rv>
+              <h2 class="lu-cat__t" id={`lu-h-cat-${c}`}>{t.cats[c].name}</h2>
+              <p>{t.cats[c].blurb}</p>
+            </header>
+            <ul class="lu-svcs">
+              {byCat(c).map((id) => {
+                const sv = services[id];
+                const sp = defaultSpec(id);
+                return (
+                  <li class="lu-svc" data-lu-svc={id} data-rv>
+                    <div class="lu-svc__main">
+                      <h3 class="lu-svc__name">
+                        {svcName(id)}
+                        {sv.addon && <span class="lu-tag">{t.common.addonNote}</span>}
+                      </h3>
+                      <p class="lu-svc__desc">{t.svc[id].desc}</p>
+                      {sv.variants && (
+                        <div class="lu-len" role="group" aria-label={`${t.common.lengthLabel} — ${svcName(id)}`}>
+                          {lengths.map((l) => (
+                            <button type="button" class="lu-len__b" data-lu-len={l} aria-pressed={l === 'medium' ? 'true' : 'false'}>
+                              {t.common.lengths[l]}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div class="lu-svc__side">
+                      <p class="lu-svc__price">
+                        {sv.variants && <small class="lu-svc__fromlbl" data-lu-svc-lenlbl>{S.lengthHint} {t.common.lengths.medium}</small>}
+                        <strong data-lu-svc-price>{price(sp.price)}</strong>
+                        <span class="lu-meta" data-lu-svc-dur><Icon name="clock" size={14} /><span>{dur(sp.dur)}</span></span>
+                      </p>
+                      <button type="button" class="lu-add" data-lu-add={id} aria-pressed="false" aria-label={fill(S.addLabel, { name: svcName(id) })}>
+                        <span class="lu-add__i" aria-hidden="true"><Icon name="plus" size={16} /></span>
+                        <span data-lu-add-t>{t.common.add}</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <!-- Bridal -->
+      <section class="lu-bridal" id="lu-bridal" aria-labelledby="lu-h-bridal" tabindex="-1">
+        <div class="lu-wrap">
+          <div class="lu-sechead lu-sechead--center" data-sr>
+            <p class="lu-kicker">{S.bridalKicker}</p>
+            <h2 class="lu-h2 lu-h2--xl" id="lu-h-bridal">{S.bridalTitle}</h2>
+            <p class="lu-lede">{S.bridalIntro}</p>
+          </div>
+          <ul class="lu-pkgs">
+            {packageIds.map((p) => (
+              <li class:list={['lu-pkg', p === 'signature' && 'lu-pkg--hot']} data-sr>
+                <p class="lu-pkg__tag">{S.packages[p].tag}</p>
+                <h3 class="lu-pkg__name">{S.packages[p].name}</h3>
+                <p class="lu-pkg__price"><small>{S.pkgFrom}</small> <strong>{packagePrices[p]}</strong> <span>{t.common.jod}</span></p>
+                <ul class="lu-pkg__items">
+                  {S.packages[p].items.map((it) => <li><Icon name="check" size={16} /><span>{it}</span></li>)}
+                </ul>
+                <button type="button" class:list={['lu-btn', 'lu-btn--block', p === 'signature' ? 'lu-btn--pearl' : 'lu-btn--line']} data-lu-pkg={p}>
+                  {fill(S.choosePkg, { name: S.packages[p].name })}
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          <div class="lu-bform-wrap">
+            <div class="lu-bform__intro" data-sr>
+              <div class="lu-bform__art"><Look lang={lang} kind="bridal" uid="lu-bf-art" label={H.looks.bridal} /></div>
+              <h3 class="lu-h3">{S.formTitle}</h3>
+              <p>{S.formIntro}</p>
+            </div>
+            <form class="lu-form lu-bform" novalidate data-lu-bform data-sr>
+              <div class="lu-row2">
+                <div class="lu-field">
+                  <label for="lu-bf-name">{S.name}</label>
+                  <input id="lu-bf-name" name="name" type="text" autocomplete="name" placeholder={S.namePh} aria-describedby="lu-bf-name-e" required />
+                  <p class="lu-err" id="lu-bf-name-e" data-lu-err="name" hidden></p>
+                </div>
+                <div class="lu-field">
+                  <label for="lu-bf-phone">{S.phone}</label>
+                  <input id="lu-bf-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder={S.phonePh} aria-describedby="lu-bf-phone-e" required />
+                  <p class="lu-err" id="lu-bf-phone-e" data-lu-err="phone" hidden></p>
+                </div>
+              </div>
+              <div class="lu-row2">
+                <div class="lu-field">
+                  <label for="lu-bf-date">{S.date}</label>
+                  <input id="lu-bf-date" name="date" type="date" aria-describedby="lu-bf-date-e" required data-lu-bf-date />
+                  <p class="lu-err" id="lu-bf-date-e" data-lu-err="date" hidden></p>
+                </div>
+                <div class="lu-field">
+                  <label for="lu-bf-pkg">{S.pkg}</label>
+                  <select id="lu-bf-pkg" name="pkg" data-lu-bf-pkg>
+                    <option value="">{S.pkgUnsure}</option>
+                    {packageIds.map((p) => <option value={p}>{S.packages[p].name} — {fmtFrom(lang, packagePrices[p])}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div class="lu-field">
+                <span class="lu-label" id="lu-bf-party-l">{S.party}</span>
+                <div class="lu-stepper" role="group" aria-labelledby="lu-bf-party-l">
+                  <button type="button" class="lu-stepper__b" data-lu-party="-1" aria-label={S.less}><Icon name="minus" size={18} /></button>
+                  <output class="lu-stepper__v" data-lu-party-v aria-live="polite">1</output>
+                  <button type="button" class="lu-stepper__b" data-lu-party="1" aria-label={S.more}><Icon name="plus" size={18} /></button>
+                  <span class="lu-hint">{S.partyHint}</span>
+                </div>
+              </div>
+              <fieldset class="lu-field lu-fieldset" aria-describedby="lu-bf-occ-e">
+                <legend>{S.occasions}</legend>
+                <div class="lu-checks">
+                  {S.occasionList.map((o) => (
+                    <label class="lu-check">
+                      <input type="checkbox" name="occ" value={o.id} />
+                      <span>{o.t}</span>
+                    </label>
+                  ))}
+                </div>
+                <p class="lu-err" id="lu-bf-occ-e" data-lu-err="occ" hidden></p>
+              </fieldset>
+              <fieldset class="lu-field lu-fieldset">
+                <legend>{S.trial}</legend>
+                <div class="lu-checks">
+                  <label class="lu-check lu-check--radio"><input type="radio" name="trial" value="yes" checked /><span>{S.trialYes}</span></label>
+                  <label class="lu-check lu-check--radio"><input type="radio" name="trial" value="later" /><span>{S.trialNo}</span></label>
+                </div>
+              </fieldset>
+              <div class="lu-field">
+                <label for="lu-bf-notes">{S.notes}</label>
+                <textarea id="lu-bf-notes" name="notes" rows="3" placeholder={S.notesPh}></textarea>
+              </div>
+              <p class="lu-formsum" data-lu-bf-sum role="alert" hidden></p>
+              <button type="submit" class="lu-btn lu-btn--plum lu-btn--lg lu-btn--block">{S.submit}<Icon name="arrow" size={18} /></button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ================= TEAM ================= -->
+    <section class="lu-view" data-view="team" aria-labelledby="lu-h-team" hidden>
+      <header class="lu-wrap lu-phead lu-phead--center">
+        <p class="lu-kicker" data-rv>{t.team.kicker}</p>
+        <h1 class="lu-ptitle" id="lu-h-team" tabindex="-1" data-rv>{t.team.title}</h1>
+        <p class="lu-lede" data-rv>{t.team.intro}</p>
+      </header>
+      <div class="lu-wrap lu-team">
+        {t.team.list.map((s, i) => (
+          <article class:list={['lu-member', i % 2 === 1 && 'lu-member--alt']} aria-labelledby={`lu-h-m-${s.id}`} data-sr>
+            <div class="lu-member__art">
+              <Portrait lang={lang} id={s.id} uid={`lu-pt-${s.id}`} label={fill(t.team.portrait, { name: s.name })} />
+            </div>
+            <div class="lu-member__info">
+              <p class="lu-member__years">{fill(t.team.years, { n: s.years })}</p>
+              <h2 class="lu-member__name" id={`lu-h-m-${s.id}`}>{s.name}</h2>
+              <p class="lu-member__role">{s.role}</p>
+              <p class="lu-member__bio">{s.bio}</p>
+              <dl class="lu-member__facts">
+                <div>
+                  <dt>{t.team.specialties}</dt>
+                  <dd><ul class="lu-tags">{s.tags.map((tg) => <li>{tg}</li>)}</ul></dd>
+                </div>
+                <div>
+                  <dt>{t.team.offers}</dt>
+                  <dd class="lu-member__offers">{stylists[s.id].offers.map((o) => svcName(o)).join(isAr ? '، ' : ', ')}</dd>
+                </div>
+                <div>
+                  <dt>{t.team.off}</dt>
+                  <dd>{weekdayLong[stylists[s.id].off]}</dd>
+                </div>
+              </dl>
+              <a class="lu-btn lu-btn--line" href={`#/book?stylist=${s.id}`}>{fill(t.team.bookWith, { name: s.name })}<Icon name="arrow" size={18} /></a>
+            </div>
+          </article>
+        ))}
+      </div>
+      <section class="lu-wrap lu-standards" aria-labelledby="lu-h-std">
+        <h2 class="lu-h2" id="lu-h-std" data-sr>{t.team.standardsTitle}</h2>
+        <ul>
+          {t.team.standards.map((s, i) => (
+            <li data-sr>
+              <span class="lu-standards__i" aria-hidden="true"><Icon name={i === 0 ? 'shield' : i === 1 ? 'heart' : 'sparkle'} size={22} /></span>
+              <h3>{s.t}</h3>
+              <p>{s.b}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </section>
+
+    <!-- ================= GIFT ================= -->
+    <section class="lu-view" data-view="gift" aria-labelledby="lu-h-gift" hidden>
+      <header class="lu-wrap lu-phead">
+        <p class="lu-kicker" data-rv>{G.kicker}</p>
+        <h1 class="lu-ptitle" id="lu-h-gift" tabindex="-1" data-rv>{G.title}</h1>
+        <p class="lu-lede" data-rv>{G.intro}</p>
+      </header>
+
+      <div class="lu-wrap lu-gift">
+        <form class="lu-form lu-gform" novalidate data-lu-gform>
+          <fieldset class="lu-gstep">
+            <legend class="lu-gstep__t"><span aria-hidden="true">I</span>{G.step1}</legend>
+            <div class="lu-seg" role="radiogroup" aria-label={G.step1}>
+              <label class="lu-seg__o"><input type="radio" name="mode" value="amount" checked data-lu-gmode /><span>{G.modeAmount}</span></label>
+              <label class="lu-seg__o"><input type="radio" name="mode" value="service" data-lu-gmode /><span>{G.modeService}</span></label>
+            </div>
+
+            <div class="lu-gpanel" data-lu-gpanel="amount">
+              <p class="lu-label" id="lu-g-amt-l">{G.amountLabel}</p>
+              <div class="lu-amts" role="radiogroup" aria-labelledby="lu-g-amt-l">
+                {giftAmounts.map((a) => (
+                  <label class="lu-amt"><input type="radio" name="amount" value={a} checked={a === 50} /><span>{price(a)}</span></label>
+                ))}
+                <label class="lu-amt"><input type="radio" name="amount" value="custom" /><span>{G.custom}</span></label>
+              </div>
+              <div class="lu-field" data-lu-gcustom hidden>
+                <label for="lu-g-custom">{G.custom} ({t.common.jod})</label>
+                <input id="lu-g-custom" name="custom" type="number" inputmode="numeric" min="10" max="500" step="5" dir="ltr" placeholder="150" aria-describedby="lu-g-custom-h lu-g-amt-e" />
+                <p class="lu-hint" id="lu-g-custom-h">{G.customHint}</p>
+              </div>
+              <p class="lu-err" id="lu-g-amt-e" data-lu-err="amount" hidden></p>
+            </div>
+
+            <div class="lu-gpanel" data-lu-gpanel="service" hidden>
+              <p class="lu-label" id="lu-g-svc-l">{G.serviceLabel}</p>
+              <div class="lu-gsvcs" role="radiogroup" aria-labelledby="lu-g-svc-l">
+                {giftServiceIds.map((id, i) => (
+                  <label class="lu-gsvc">
+                    <input type="radio" name="gsvc" value={id} checked={i === 0} />
+                    <span class="lu-gsvc__box">
+                      <span class="lu-gsvc__n">{svcName(id)}</span>
+                      <span class="lu-gsvc__p">{price(defaultSpec(id).price)}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="lu-gstep">
+            <legend class="lu-gstep__t"><span aria-hidden="true">II</span>{G.step2}</legend>
+            <div class="lu-designs">
+              {giftDesigns.map((d, i) => (
+                <label class="lu-design">
+                  <input type="radio" name="design" value={d} checked={i === 0} />
+                  <span class="lu-design__sw" data-design={d} aria-hidden="true"></span>
+                  <span class="lu-design__n">{G.designs[d]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset class="lu-gstep">
+            <legend class="lu-gstep__t"><span aria-hidden="true">III</span>{G.step3}</legend>
+            <div class="lu-row2">
+              <div class="lu-field">
+                <label for="lu-g-to">{G.to}</label>
+                <input id="lu-g-to" name="to" type="text" maxlength="28" placeholder={G.toPh} aria-describedby="lu-g-to-e" />
+                <p class="lu-err" id="lu-g-to-e" data-lu-err="to" hidden></p>
+              </div>
+              <div class="lu-field">
+                <label for="lu-g-from">{G.from}</label>
+                <input id="lu-g-from" name="from" type="text" maxlength="28" autocomplete="name" placeholder={G.fromPh} />
+              </div>
+            </div>
+            <div class="lu-field">
+              <label for="lu-g-msg">{G.message}</label>
+              <textarea id="lu-g-msg" name="msg" rows="3" maxlength="160" placeholder={G.messagePh} aria-describedby="lu-g-msg-c"></textarea>
+              <p class="lu-hint lu-hint--end" id="lu-g-msg-c" data-lu-gcount aria-live="polite">{fill(G.left, { n: 160 })}</p>
+            </div>
+            <div class="lu-field">
+              <label for="lu-g-phone">{G.phone}</label>
+              <input id="lu-g-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder={G.phonePh} aria-describedby="lu-g-phone-h lu-g-phone-e" />
+              <p class="lu-hint" id="lu-g-phone-h">{G.phoneHint}</p>
+              <p class="lu-err" id="lu-g-phone-e" data-lu-err="gphone" hidden></p>
+            </div>
+          </fieldset>
+
+          <div class="lu-gform__btns">
+            <button type="submit" class="lu-btn lu-btn--plum lu-btn--lg"><Icon name="whatsapp" size={20} />{G.send}</button>
+            <button type="button" class="lu-btn lu-btn--ghost" data-lu-greset>{G.reset}</button>
+            <button type="button" class="lu-btn lu-btn--line" data-lu-gprint>{G.print}</button>
+          </div>
+        </form>
+
+        <aside class="lu-gprev" aria-label={G.previewLabel}>
+          <div class="lu-gprev__stick">
+            <div class="lu-gcard" data-design="pearl" data-lu-gcard>
+              <svg class="lu-gcard__orn" viewBox="0 0 200 240" aria-hidden="true">
+                <path d="M20 240V100a80 80 0 0 1 160 0v140" fill="none" stroke="currentColor" stroke-width="1" />
+                <path d="M36 240V104a64 64 0 0 1 128 0v136" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.6" />
+                <g fill="currentColor" opacity="0.8">
+                  {Array.from({ length: 9 }).map((_, i) => <circle cx={60 + i * 10} cy={44 - Math.sin((i / 8) * Math.PI) * 12} r="2.6" />)}
+                </g>
+              </svg>
+              <div class="lu-gcard__top">
+                <span class="lu-gcard__brand">{t.brand.name}<small>{t.brand.sub}</small></span>
+                <span class="lu-gcard__kind"><Icon name="gift" size={16} /></span>
+              </div>
+              <p class="lu-gcard__val" data-lu-gval>{price(50)}</p>
+              <p class="lu-gcard__svc" data-lu-gsvc hidden></p>
+              <div class="lu-gcard__body">
+                <p class="lu-gcard__to"><small>{G.cardFor}</small> <span data-lu-gto>{G.cardDefaultTo}</span></p>
+                <p class="lu-gcard__msg" data-lu-gmsg>{G.messagePh}</p>
+                <p class="lu-gcard__from"><small>{G.cardFrom}</small> <span data-lu-gfrom>{G.cardDefaultFrom}</span></p>
+              </div>
+              <div class="lu-gcard__foot">
+                <span>{G.cardValid}</span>
+                <span dir="ltr" data-lu-gcode>LU-0000-0000</span>
+              </div>
+            </div>
+            <ul class="lu-perks">
+              {G.perks.map((p, i) => (
+                <li>
+                  <span aria-hidden="true"><Icon name={i === 0 ? 'whatsapp' : i === 1 ? 'sparkle' : 'calendar'} size={18} /></span>
+                  <div><strong>{p.t}</strong><p>{p.b}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= BOOK ================= -->
+    <section class="lu-view" data-view="book" aria-labelledby="lu-h-book" hidden>
+      <header class="lu-wrap lu-phead">
+        <p class="lu-kicker" data-rv>{B.kicker}</p>
+        <h1 class="lu-ptitle" id="lu-h-book" tabindex="-1" data-rv>{B.title}</h1>
+        <p class="lu-lede" data-rv>{B.intro}</p>
+        <p class="lu-prenote" data-lu-prenote hidden></p>
+      </header>
+
+      <div class="lu-wrap lu-book" data-lu-book>
+        <div class="lu-book__main">
+          <!-- 1. services -->
+          <section class="lu-step" data-lu-step="1" aria-labelledby="lu-h-s1">
+            <header class="lu-step__head">
+              <span class="lu-step__n" aria-hidden="true">I</span>
+              <h2 class="lu-step__t" id="lu-h-s1">{B.s1}</h2>
+              <span class="lu-step__ok" aria-hidden="true"><Icon name="check" size={16} /></span>
+            </header>
+            <div class="lu-step__body">
+              <ul class="lu-blist" data-lu-blist></ul>
+              <div class="lu-bempty" data-lu-bempty>
+                <p>{B.s1Empty}</p>
+                <a class="lu-link" href="#/services">{B.s1Browse}<Icon name="arrow" size={16} /></a>
+              </div>
+              <div class="lu-quick">
+                <p class="lu-label" id="lu-quick-l">{B.quickTitle}</p>
+                <div class="lu-chips" role="group" aria-labelledby="lu-quick-l">
+                  {quickIds.map((id) => (
+                    <button type="button" class="lu-chip lu-chip--add" data-lu-quick={id}>
+                      <Icon name="plus" size={14} />{svcName(id)} <small>{priceLabel(id)}</small>
+                    </button>
+                  ))}
+                  <a class="lu-chip" href="#/services">{B.s1Browse}<Icon name="arrow" size={14} /></a>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. stylist -->
+          <section class="lu-step" data-lu-step="2" aria-labelledby="lu-h-s2">
+            <header class="lu-step__head">
+              <span class="lu-step__n" aria-hidden="true">II</span>
+              <h2 class="lu-step__t" id="lu-h-s2">{B.s2}</h2>
+              <span class="lu-step__ok" aria-hidden="true"><Icon name="check" size={16} /></span>
+            </header>
+            <p class="lu-step__lock" data-lu-lock>{B.s2Locked}</p>
+            <div class="lu-step__body" data-lu-body>
+              <fieldset class="lu-stys">
+                <legend class="lu-sr">{B.s2}</legend>
+                <label class="lu-sty lu-sty--any">
+                  <input type="radio" name="stylist" value="any" checked data-lu-sty />
+                  <span class="lu-sty__box">
+                    <span class="lu-sty__art lu-sty__art--any" aria-hidden="true">
+                      <Icon name="sparkle" size={26} />
+                    </span>
+                    <span class="lu-sty__txt">
+                      <span class="lu-sty__name">{B.any}</span>
+                      <span class="lu-sty__note">{B.anyNote}</span>
+                    </span>
+                    <span class="lu-sty__tick" aria-hidden="true"><Icon name="check" size={14} /></span>
+                  </span>
+                </label>
+                {stylistIds.map((id) => {
+                  const m = t.team.list.find((x) => x.id === id)!;
+                  return (
+                    <label class="lu-sty" data-lu-sty-wrap={id}>
+                      <input type="radio" name="stylist" value={id} data-lu-sty />
+                      <span class="lu-sty__box">
+                        <span class="lu-sty__art" aria-hidden="true">
+                          <Portrait lang={lang} id={id} uid={`lu-bs-${id}`} label="" />
+                        </span>
+                        <span class="lu-sty__txt">
+                          <span class="lu-sty__name">{m.name}</span>
+                          <span class="lu-sty__role">{m.role}</span>
+                          <span class="lu-sty__note" data-lu-sty-note></span>
+                        </span>
+                        <span class="lu-sty__tick" aria-hidden="true"><Icon name="check" size={14} /></span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- 3. date & time -->
+          <section class="lu-step" data-lu-step="3" aria-labelledby="lu-h-s3">
+            <header class="lu-step__head">
+              <span class="lu-step__n" aria-hidden="true">III</span>
+              <h2 class="lu-step__t" id="lu-h-s3">{B.s3}</h2>
+              <span class="lu-step__ok" aria-hidden="true"><Icon name="check" size={16} /></span>
+            </header>
+            <p class="lu-step__lock" data-lu-lock>{B.s3Locked}</p>
+            <div class="lu-step__body" data-lu-body>
+              <div class="lu-dates" role="group" aria-label={B.dateLabel} data-lu-dates></div>
+              <div class="lu-times" data-lu-times></div>
+              <p class="lu-tmsg" data-lu-tmsg hidden></p>
+              <p class="lu-ends" data-lu-ends aria-live="polite"></p>
+            </div>
+          </section>
+
+          <!-- 4. details -->
+          <section class="lu-step" data-lu-step="4" aria-labelledby="lu-h-s4">
+            <header class="lu-step__head">
+              <span class="lu-step__n" aria-hidden="true">IV</span>
+              <h2 class="lu-step__t" id="lu-h-s4">{B.s4}</h2>
+            </header>
+            <p class="lu-step__lock" data-lu-lock>{B.s4Locked}</p>
+            <div class="lu-step__body" data-lu-body>
+              <form class="lu-form" novalidate data-lu-dform>
+                <div class="lu-row2">
+                  <div class="lu-field">
+                    <label for="lu-b-name">{B.name}</label>
+                    <input id="lu-b-name" name="name" type="text" autocomplete="name" placeholder={B.namePh} aria-describedby="lu-b-name-e" required />
+                    <p class="lu-err" id="lu-b-name-e" data-lu-err="bname" hidden></p>
+                  </div>
+                  <div class="lu-field">
+                    <label for="lu-b-phone">{B.phone}</label>
+                    <input id="lu-b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder={B.phonePh} aria-describedby="lu-b-phone-h lu-b-phone-e" required />
+                    <p class="lu-hint" id="lu-b-phone-h">{B.phoneHint}</p>
+                    <p class="lu-err" id="lu-b-phone-e" data-lu-err="bphone" hidden></p>
+                  </div>
+                </div>
+                <div class="lu-field">
+                  <label for="lu-b-notes">{B.notes}</label>
+                  <textarea id="lu-b-notes" name="notes" rows="3" placeholder={B.notesPh}></textarea>
+                </div>
+                <label class="lu-check lu-check--solo"><input type="checkbox" name="first" /><span>{B.first}</span></label>
+                <p class="lu-formsum" data-lu-dsum role="alert" hidden></p>
+                <button type="submit" class="lu-btn lu-btn--plum lu-btn--lg lu-btn--block">{B.submit}<Icon name="arrow" size={18} /></button>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        <!-- receipt -->
+        <aside class="lu-receipt" aria-labelledby="lu-h-sum" id="lu-summary" tabindex="-1">
+          <div class="lu-receipt__stick">
+            <div class="lu-receipt__card">
+              <h2 class="lu-receipt__t" id="lu-h-sum">{B.summary}</h2>
+              <ul class="lu-receipt__list" data-lu-rlist></ul>
+              <p class="lu-receipt__empty" data-lu-rempty>{B.summaryEmpty}</p>
+              <dl class="lu-receipt__tot">
+                <div><dt>{B.totalTime}</dt><dd data-lu-rdur>—</dd></div>
+                <div class="lu-receipt__grand"><dt>{B.totalPrice}</dt><dd data-lu-rprice>—</dd></div>
+              </dl>
+              <dl class="lu-receipt__meta">
+                <div><dt><Icon name="user" size={15} />{B.stylist}</dt><dd data-lu-rsty>{B.any}</dd></div>
+                <div><dt><Icon name="calendar" size={15} />{B.when}</dt><dd data-lu-rwhen>{B.notChosen}</dd></div>
+              </dl>
+              <p class="lu-receipt__dep" data-lu-rdep>{B.noDeposit}</p>
+              <p class="lu-receipt__pol"><Icon name="shield" size={15} />{B.policy}</p>
+              <button type="button" class="lu-btn lu-btn--ghost lu-btn--sm" data-lu-clear>{B.clear}</button>
+            </div>
+          </div>
+          <p class="lu-sr" aria-live="polite" data-lu-rlive></p>
+        </aside>
+      </div>
+
+      <div class="lu-wrap lu-done" data-lu-done tabindex="-1" hidden>
+        <div class="lu-done__card">
+          <span class="lu-done__i" aria-hidden="true"><Icon name="check" size={30} /></span>
+          <h2 class="lu-h2">{B.doneTitle}</h2>
+          <p class="lu-lede">{B.doneBody}</p>
+          <p class="lu-done__code" data-lu-done-code></p>
+          <p class="lu-hint" data-lu-done-earn></p>
+          <pre class="lu-done__pre" data-lu-done-pre></pre>
+          <div class="lu-done__btns">
+            <button type="button" class="lu-btn lu-btn--plum" data-lu-new>{B.doneNew}</button>
+            <a class="lu-btn lu-btn--line" href="#/my">{B.doneMy}</a>
+            <a class="lu-btn lu-btn--line" href="#/">{B.doneHome}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <MyBookings lang={lang} />
+    <NotFound lang={lang} />
+  </main>
+
+  <!-- floating basket bar -->
+  <div class="lu-bar" data-lu-bar hidden>
+    <p class="lu-bar__txt">
+      <span class="lu-sr">{B.barLabel}: </span>
+      <strong data-lu-bar-count></strong>
+      <span data-lu-bar-meta></span>
+    </p>
+    <a class="lu-btn lu-btn--pearl lu-btn--sm" href="#/book" data-lu-bar-go>{t.nav.cta}<Icon name="arrow" size={16} /></a>
+    <button type="button" class="lu-btn lu-btn--pearl lu-btn--sm" data-lu-bar-review hidden>{B.review}</button>
+  </div>
+  <div class="lu-toast" role="status" aria-live="polite" data-lu-toast></div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="lu-foot">
+    <div class="lu-wrap">
+      <div class="lu-foot__grid">
+        <div class="lu-foot__brand">
+          <a class="lu-logo lu-logo--foot" href="#/" aria-label={t.brand.homeLabel}>
+            <Logo lang={lang} tone="light" size={44} />
+          </a>
+          <p>{t.footer.tagline}</p>
+        </div>
+        <div>
+          <h2 class="lu-foot__h">{t.footer.hoursTitle}</h2>
+          <dl class="lu-hours lu-hours--foot">
+            {t.footer.hours.map((h) => (
+              <div><dt>{h.d}</dt><dd>{h.t}</dd></div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2 class="lu-foot__h">{t.footer.visitTitle}</h2>
+          <address class="lu-foot__addr">
+            <span>{t.footer.address[0]}<br />{t.footer.address[1]}</span>
+            <span><Icon name="phone" size={15} /><span dir="ltr">{t.footer.phone}</span></span>
+            <span><Icon name="whatsapp" size={15} /><span dir="ltr">{t.footer.wa}</span></span>
+          </address>
+        </div>
+        <div>
+          <h2 class="lu-foot__h">{t.footer.navTitle}</h2>
+          <ul class="lu-foot__links">
+            {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+            <li><a href="#/book">{t.nav.cta}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="lu-foot__h">{t.footer.socialTitle}</h2>
+          <ul class="lu-foot__links">
+            {t.footer.socials.map((s) => <li><button type="button" class="lu-foot__soc" data-lu-social={s}>{s}</button></li>)}
+          </ul>
+        </div>
+      </div>
+      <p class="lu-foot__mark" aria-hidden="true">{t.brand.name}</p>
+      <div class="lu-foot__bar">
+        <p>{t.footer.rights}</p>
+        <button type="button" class="lu-foot__top" data-lu-top>{t.footer.top}<Icon name="arrow" size={15} /></button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  import { gsap } from 'gsap';
+  import {
+    content,
+    services,
+    serviceIds,
+    stylists,
+    stylistIds,
+    sequence,
+    spec,
+    fitPlan,
+    openHours,
+    SLOT_STEP,
+    combos,
+    packagePrices,
+    fill,
+    fmtPrice,
+    fmtDur,
+    fmtTime,
+    type Length,
+    type ServiceId,
+    type StylistId,
+    type PackageId,
+  } from './content';
+  import { addBooking, isoDay, pointsFor, mountMyBookings } from './bookings';
+
+  const root = document.querySelector<HTMLElement>('[data-lu]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const t = content[lang];
+    const B = t.book;
+    const S = t.servicesPage;
+    const G = t.gift;
+    const H = t.home;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => el.querySelector<T>(sel);
+    const $$ = <T extends Element = HTMLElement>(sel: string, el: ParentNode = root) => Array.from(el.querySelectorAll<T>(sel));
+    const price = (n: number) => fmtPrice(lang, n);
+    const dur = (n: number) => fmtDur(lang, n);
+    const clock = (n: number) => fmtTime(lang, n);
+    const svcName = (id: ServiceId) => t.svc[id].name;
+    const styName = (id: StylistId | 'any') => (id === 'any' ? B.any : t.team.list.find((s) => s.id === id)?.name ?? id);
+    const list = (xs: string[]) => xs.join(lang === 'ar' ? '، ' : ', ');
+    const notice = (title: string, body: string, preview?: string) => {
+      const fn = (window as unknown as { nbDemoNotice?: (a: string, b: string, c?: string) => void }).nbDemoNotice;
+      if (fn) fn(title, body, preview);
+      else window.alert(`${title}\n\n${body}${preview ? `\n\n${preview}` : ''}`);
+    };
+    const phoneOk = (v: string) => /^(?:\+?962|0)?7[789]\d{7}$/.test(v.replace(/[\s\-()]/g, ''));
+    root.classList.add('is-js');
+    if (!reduce) root.classList.add('is-motion');
+
+    /* ---------- toast + live ---------- */
+    const toastEl = $('[data-lu-toast]');
+    let toastTimer = 0;
+    const toast = (msg: string) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.classList.add('is-on');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toastEl.classList.remove('is-on'), 2800);
+    };
+    const rLive = $('[data-lu-rlive]');
+    let lastLive = '';
+    const say = (msg: string) => {
+      if (!rLive || msg === lastLive) return;
+      lastLive = msg;
+      rLive.textContent = '';
+      window.setTimeout(() => (rLive.textContent = msg), 40);
+    };
+
+    /* ---------- header + mobile menu ---------- */
+    const head = $('[data-lu-head]');
+    const burger = $<HTMLButtonElement>('[data-lu-burger]');
+    const burgerLabel = $('[data-lu-burger-label]');
+    const menu = $('[data-lu-menu]');
+    const setMenu = (open: boolean) => {
+      if (!burger || !menu) return;
+      burger.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      root.classList.toggle('is-menu', open);
+      if (burgerLabel) burgerLabel.textContent = open ? t.nav.close : t.nav.menu;
+    };
+    burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        burger.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1040) setMenu(false);
+      syncBar();
+    });
+    const onScroll = () => head?.classList.toggle('is-scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- scroll reveal ---------- */
+    const io =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((en) => {
+                if (en.isIntersecting) {
+                  en.target.classList.add('is-in');
+                  io?.unobserve(en.target);
+                }
+              });
+            },
+            { rootMargin: '0px 0px -8% 0px' }
+          )
+        : null;
+    $$('[data-sr]').forEach((el) => (io ? io.observe(el) : el.classList.add('is-in')));
+
+    /* =========================================================
+       BASKET STATE
+       ========================================================= */
+    type Item = { id: ServiceId; v: Length | null };
+    type Saved = { items: Item[]; stylist: StylistId | 'any' };
+    const KEY = 'lulwa:basket';
+    const isSvc = (x: unknown): x is ServiceId => typeof x === 'string' && (serviceIds as string[]).includes(x);
+    const isLen = (x: unknown): x is Length => x === 'short' || x === 'medium' || x === 'long';
+    const isSty = (x: unknown): x is StylistId => typeof x === 'string' && (stylistIds as string[]).includes(x);
+    const load = (): Saved => {
+      try {
+        const raw = window.localStorage.getItem(KEY);
+        if (raw) {
+          const p = JSON.parse(raw) as Partial<Saved>;
+          const its = Array.isArray(p.items)
+            ? p.items
+                .filter((x): x is Item => !!x && isSvc((x as Item).id))
+                .map((x) => ({ id: x.id, v: services[x.id].variants ? (isLen(x.v) ? x.v : 'medium') : null }))
+            : [];
+          const uniq = its.filter((x, i) => its.findIndex((y) => y.id === x.id) === i);
+          return { items: uniq, stylist: isSty(p.stylist) ? p.stylist : 'any' };
+        }
+      } catch {
+        /* storage unavailable */
+      }
+      return { items: [], stylist: 'any' };
+    };
+    const saved = load();
+    let items: Item[] = saved.items;
+    let stylist: StylistId | 'any' = saved.stylist;
+    const prefs: Partial<Record<ServiceId, Length>> = {};
+    let selDay: number | null = null; // index into days[]
+    let selTime: number | null = null; // minutes from midnight
+    let done = false;
+    const save = () => {
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify({ items, stylist }));
+      } catch {
+        /* ignore */
+      }
+    };
+
+    const has = (id: ServiceId) => items.some((i) => i.id === id);
+    const lenOf = (id: ServiceId): Length | null => {
+      if (!services[id].variants) return null;
+      return items.find((i) => i.id === id)?.v ?? prefs[id] ?? 'medium';
+    };
+    const ordered = () => [...items].sort((a, b) => sequence.indexOf(a.id) - sequence.indexOf(b.id));
+    const segments = () => ordered().map((i) => ({ id: i.id, dur: spec(i.id, i.v).dur }));
+    const totals = () =>
+      items.reduce((acc, i) => {
+        const s = spec(i.id, i.v);
+        return { dur: acc.dur + s.dur, price: acc.price + s.price };
+      }, { dur: 0, price: 0 });
+    const itemLabel = (i: Item) => (i.v ? `${svcName(i.id)} (${t.common.lengths[i.v]})` : svcName(i.id));
+    const canDo = (id: StylistId) => items.every((i) => stylists[id].offers.includes(i.id));
+    const missing = (id: StylistId) => items.filter((i) => !stylists[id].offers.includes(i.id)).map((i) => svcName(i.id));
+
+    const add = (id: ServiceId, v: Length | null = lenOf(id), quiet = false) => {
+      if (has(id)) items = items.map((i) => (i.id === id ? { id, v } : i));
+      else items = [...items, { id, v: services[id].variants ? v ?? 'medium' : null }];
+      if (!quiet) toast(fill(t.common.addedToast, { name: svcName(id) }));
+      changed();
+      bump();
+    };
+    const remove = (id: ServiceId) => {
+      items = items.filter((i) => i.id !== id);
+      toast(fill(t.common.removedToast, { name: svcName(id) }));
+      changed();
+    };
+    const setLen = (id: ServiceId, v: Length) => {
+      prefs[id] = v;
+      if (has(id)) {
+        items = items.map((i) => (i.id === id ? { id, v } : i));
+        const s = spec(id, v);
+        toast(fill(t.common.changedToast, { name: svcName(id), length: t.common.lengths[v], dur: dur(s.dur), price: price(s.price) }));
+        changed();
+      } else renderServiceRows();
+    };
+    const changed = () => {
+      done = false;
+      if (stylist !== 'any' && !canDo(stylist)) {
+        toast(`${styName(stylist)} — ${fill(B.cantDo, { list: list(missing(stylist)) })}`);
+        stylist = 'any';
+      }
+      save();
+      renderAll();
+    };
+    const bump = () => {
+      if (reduce) return;
+      $$('[data-lu-count]').forEach((el) => gsap.fromTo(el, { scale: 1.6 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' }));
+    };
+
+    /* =========================================================
+       DATES + AVAILABILITY
+       ========================================================= */
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const locale = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+    const fmtWk = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    const fmtDM = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' });
+    const fmtLong = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+    const days = Array.from({ length: 14 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      return {
+        i,
+        date: d,
+        weekday: d.getDay(),
+        dayNum: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000),
+      };
+    });
+    type Day = (typeof days)[number];
+    type Slot = { start: number; who: StylistId[] };
+    const slotsFor = (day: Day): Slot[] => {
+      const hours = openHours[day.weekday];
+      const segs = segments();
+      if (!hours || !segs.length) return [];
+      const total = segs.reduce((n, s) => n + s.dur, 0);
+      const out: Slot[] = [];
+      for (let s = hours[0]; s + total <= hours[1]; s += SLOT_STEP) {
+        if (day.i === 0 && s < nowMin + 60) continue;
+        const who = fitPlan(segs, stylist, day.dayNum, day.weekday, s);
+        if (who) out.push({ start: s, who });
+      }
+      return out;
+    };
+    const dayName = (day: Day) => (day.i === 0 ? t.common.today : day.i === 1 ? t.common.tomorrow : fmtWk.format(day.date));
+    let slotCache: Slot[][] = [];
+
+    /* =========================================================
+       RENDERING
+       ========================================================= */
+    const renderBadges = () => {
+      const n = items.length;
+      $$('[data-lu-count]').forEach((el) => {
+        el.textContent = String(n);
+        el.hidden = n === 0;
+      });
+      const link = $('[data-lu-basket]');
+      if (link) link.setAttribute('aria-label', n ? fill(t.nav.basketCount, { n }) : t.nav.basketEmpty);
+    };
+
+    const renderAddButtons = () => {
+      $$<HTMLButtonElement>('[data-lu-add]').forEach((b) => {
+        const id = b.dataset.luAdd as ServiceId;
+        const on = has(id);
+        b.setAttribute('aria-pressed', String(on));
+        b.setAttribute('aria-label', fill(on ? S.removeLabel : S.addLabel, { name: svcName(id) }));
+        const lbl = $('[data-lu-add-t]', b);
+        if (lbl) lbl.textContent = on ? t.common.added : t.common.add;
+      });
+      $$<HTMLButtonElement>('[data-lu-quick]').forEach((b) => (b.hidden = has(b.dataset.luQuick as ServiceId)));
+    };
+
+    const renderServiceRows = () => {
+      $$('[data-lu-svc]').forEach((row) => {
+        const id = row.dataset.luSvc as ServiceId;
+        const v = lenOf(id);
+        row.classList.toggle('is-in', has(id));
+        if (!v) return;
+        $$<HTMLButtonElement>('[data-lu-len]', row).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.luLen === v)));
+        const s = spec(id, v);
+        const p = $('[data-lu-svc-price]', row);
+        const d = $('[data-lu-svc-dur] span', row);
+        const l = $('[data-lu-svc-lenlbl]', row);
+        if (p) p.textContent = price(s.price);
+        if (d) d.textContent = dur(s.dur);
+        if (l) l.textContent = `${S.lengthHint} ${t.common.lengths[v]}`;
+      });
+    };
+
+    const lenGroup = (id: ServiceId, v: Length) => {
+      const g = document.createElement('div');
+      g.className = 'lu-len lu-len--sm';
+      g.setAttribute('role', 'group');
+      g.setAttribute('aria-label', `${t.common.lengthLabel} — ${svcName(id)}`);
+      (['short', 'medium', 'long'] as Length[]).forEach((l) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lu-len__b';
+        b.dataset.luBvar = l;
+        b.dataset.id = id;
+        b.setAttribute('aria-pressed', String(l === v));
+        b.textContent = t.common.lengths[l];
+        g.append(b);
+      });
+      return g;
+    };
+
+    const renderBasketList = () => {
+      const ul = $('[data-lu-blist]');
+      const empty = $('[data-lu-bempty]');
+      if (empty) empty.hidden = items.length > 0;
+      if (!ul) return;
+      ul.replaceChildren(
+        ...ordered().map((i) => {
+          const s = spec(i.id, i.v);
+          const li = document.createElement('li');
+          li.className = 'lu-bitem';
+          const main = document.createElement('div');
+          main.className = 'lu-bitem__main';
+          const nm = document.createElement('p');
+          nm.className = 'lu-bitem__name';
+          nm.textContent = svcName(i.id);
+          const cat = document.createElement('span');
+          cat.className = 'lu-bitem__cat';
+          cat.textContent = t.cats[services[i.id].cat].name;
+          main.append(cat, nm);
+          if (i.v) main.append(lenGroup(i.id, i.v));
+          const side = document.createElement('div');
+          side.className = 'lu-bitem__side';
+          const pr = document.createElement('strong');
+          pr.textContent = price(s.price);
+          const du = document.createElement('span');
+          du.className = 'lu-meta';
+          du.textContent = dur(s.dur);
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'lu-bitem__rm';
+          rm.dataset.luBrm = i.id;
+          rm.setAttribute('aria-label', `${t.common.remove} — ${svcName(i.id)}`);
+          rm.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+          side.append(pr, du);
+          li.append(main, side, rm);
+          return li;
+        })
+      );
+    };
+
+    const renderStylists = () => {
+      $$<HTMLInputElement>('[data-lu-sty]').forEach((inp) => {
+        const id = inp.value as StylistId | 'any';
+        inp.checked = id === stylist;
+        if (id === 'any') return;
+        const ok = canDo(id);
+        inp.disabled = !ok || !items.length;
+        const wrap = inp.closest<HTMLElement>('[data-lu-sty-wrap]');
+        wrap?.classList.toggle('is-off', !ok);
+        const note = wrap ? $('[data-lu-sty-note]', wrap) : null;
+        if (note) note.textContent = !items.length ? '' : ok ? B.canDo : fill(B.cantDo, { list: list(missing(id)) });
+      });
+    };
+
+    const lockStep = (n: number, locked: boolean) => {
+      const step = $(`[data-lu-step="${n}"]`);
+      if (!step) return;
+      step.classList.toggle('is-locked', locked);
+      const body = $('[data-lu-body]', step);
+      const lock = $('[data-lu-lock]', step);
+      if (body) {
+        body.hidden = locked;
+        if (locked) body.setAttribute('inert', '');
+        else body.removeAttribute('inert');
+      }
+      if (lock) lock.hidden = !locked;
+    };
+
+    const renderDates = () => {
+      const wrap = $('[data-lu-dates]');
+      if (!wrap) return;
+      slotCache = days.map((d) => slotsFor(d));
+      if (selDay === null && items.length) {
+        const first = slotCache.findIndex((s) => s.length > 0);
+        selDay = first >= 0 ? first : 0;
+      }
+      wrap.replaceChildren(
+        ...days.map((d) => {
+          const n = slotCache[d.i].length;
+          const closed = !openHours[d.weekday];
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'lu-date';
+          b.dataset.luDay = String(d.i);
+          b.setAttribute('aria-pressed', String(d.i === selDay));
+          if (closed || !n) b.classList.add('is-off');
+          const wk = document.createElement('span');
+          wk.className = 'lu-date__wk';
+          wk.textContent = dayName(d);
+          const dm = document.createElement('span');
+          dm.className = 'lu-date__dm';
+          dm.textContent = fmtDM.format(d.date);
+          const ct = document.createElement('span');
+          ct.className = 'lu-date__n';
+          ct.textContent = closed ? t.common.closed : !n ? B.full : n === 1 ? B.slotsOne : fill(B.slotsCount, { n });
+          b.append(wk, dm, ct);
+          b.setAttribute('aria-label', `${fmtLong.format(d.date)} — ${ct.textContent}`);
+          return b;
+        })
+      );
+    };
+
+    const renderTimes = () => {
+      const wrap = $('[data-lu-times]');
+      const msg = $('[data-lu-tmsg]');
+      const ends = $('[data-lu-ends]');
+      if (!wrap || !msg) return;
+      const day = selDay !== null ? days[selDay] : null;
+      const slots = selDay !== null ? slotCache[selDay] : [];
+      if (selTime !== null && !slots.some((s) => s.start === selTime)) {
+        selTime = null;
+      }
+      msg.hidden = true;
+      if (day && !slots.length) {
+        msg.hidden = false;
+        if (!openHours[day.weekday]) msg.textContent = B.closedDay;
+        else if (stylist !== 'any' && stylists[stylist].off === day.weekday) msg.textContent = fill(B.offDay, { name: styName(stylist) });
+        else msg.textContent = fill(B.noSlots, { dur: dur(totals().dur) });
+      }
+      const groups: Record<'morning' | 'afternoon' | 'evening', Slot[]> = { morning: [], afternoon: [], evening: [] };
+      slots.forEach((s) => groups[s.start < 720 ? 'morning' : s.start < 1020 ? 'afternoon' : 'evening'].push(s));
+      const total = totals().dur;
+      wrap.replaceChildren(
+        ...(Object.keys(groups) as ('morning' | 'afternoon' | 'evening')[])
+          .filter((k) => groups[k].length)
+          .map((k) => {
+            const g = document.createElement('div');
+            g.className = 'lu-tgroup';
+            const h = document.createElement('p');
+            h.className = 'lu-tgroup__h';
+            h.id = `lu-tg-${k}`;
+            h.textContent = B.parts[k];
+            const row = document.createElement('div');
+            row.className = 'lu-tgroup__row';
+            row.setAttribute('role', 'group');
+            row.setAttribute('aria-labelledby', h.id);
+            groups[k].forEach((s) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'lu-time';
+              b.dataset.luTime = String(s.start);
+              b.setAttribute('aria-pressed', String(s.start === selTime));
+              b.textContent = clock(s.start);
+              b.setAttribute('aria-label', fill(B.timeLabel, { start: clock(s.start), end: clock(s.start + total) }));
+              row.append(b);
+            });
+            g.append(h, row);
+            return g;
+          })
+      );
+      if (ends) ends.textContent = selTime !== null ? fill(B.endsAt, { t: clock(selTime + total) }) : '';
+    };
+
+    const currentSlot = () => (selDay !== null && selTime !== null ? slotCache[selDay].find((s) => s.start === selTime) ?? null : null);
+
+    const renderReceipt = () => {
+      const ul = $('[data-lu-rlist]');
+      const empty = $('[data-lu-rempty]');
+      const tot = totals();
+      const slot = currentSlot();
+      if (empty) empty.hidden = items.length > 0;
+      if (ul) {
+        const ord = ordered();
+        ul.replaceChildren(
+          ...ord.map((i, n) => {
+            const s = spec(i.id, i.v);
+            const li = document.createElement('li');
+            const a = document.createElement('span');
+            a.className = 'lu-receipt__n';
+            a.textContent = itemLabel(i);
+            const who = slot ? slot.who[n] : stylist !== 'any' ? stylist : null;
+            if (who) {
+              const w = document.createElement('small');
+              w.textContent = `${t.common.with} ${styName(who)} · ${dur(s.dur)}`;
+              a.append(w);
+            } else {
+              const w = document.createElement('small');
+              w.textContent = dur(s.dur);
+              a.append(w);
+            }
+            const p = document.createElement('span');
+            p.className = 'lu-receipt__p';
+            p.textContent = price(s.price);
+            li.append(a, p);
+            return li;
+          })
+        );
+      }
+      const rdur = $('[data-lu-rdur]');
+      const rprice = $('[data-lu-rprice]');
+      if (rdur) rdur.textContent = items.length ? dur(tot.dur) : '—';
+      if (rprice) {
+        const txt = items.length ? price(tot.price) : '—';
+        if (rprice.textContent !== txt && !reduce && items.length) gsap.fromTo(rprice, { y: -6, opacity: 0.3 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' });
+        rprice.textContent = txt;
+      }
+      const rsty = $('[data-lu-rsty]');
+      if (rsty) {
+        if (stylist === 'any' && slot) {
+          const uniq = slot.who.filter((w, i) => slot.who.indexOf(w) === i).map((w) => styName(w));
+          rsty.textContent = `${B.any} · ${list(uniq)}`;
+        } else rsty.textContent = styName(stylist);
+      }
+      const rwhen = $('[data-lu-rwhen]');
+      if (rwhen) rwhen.textContent = slot && selDay !== null ? `${fmtLong.format(days[selDay].date)} · ${clock(slot.start)} – ${clock(slot.start + tot.dur)}` : B.notChosen;
+      const dep = $('[data-lu-rdep]');
+      if (dep) {
+        dep.textContent = tot.price > 60 ? B.deposit : B.noDeposit;
+        dep.classList.toggle('is-dep', tot.price > 60);
+      }
+      if (items.length) {
+        say(fill(B.liveTotal, { count: items.length === 1 ? t.common.serviceOne : fill(t.common.services, { n: items.length }), dur: dur(tot.dur), price: price(tot.price) }));
+      }
+    };
+
+    const steps = () => {
+      $(`[data-lu-step="1"]`)?.classList.toggle('is-done', items.length > 0);
+      $(`[data-lu-step="2"]`)?.classList.toggle('is-done', items.length > 0);
+      $(`[data-lu-step="3"]`)?.classList.toggle('is-done', selTime !== null);
+      lockStep(2, !items.length);
+      lockStep(3, !items.length);
+      lockStep(4, selTime === null);
+      const l3 = $('[data-lu-step="3"] [data-lu-lock]');
+      if (l3) l3.textContent = B.s2Locked;
+    };
+
+    /* floating bar */
+    const bar = $('[data-lu-bar]');
+    let currentView = 'home';
+    const syncBar = () => {
+      if (!bar) return;
+      const tot = totals();
+      const onBook = currentView === 'book';
+      const wide = window.innerWidth >= 1040;
+      bar.hidden = !items.length || (onBook && (wide || done));
+      const c = $('[data-lu-bar-count]', bar);
+      const m = $('[data-lu-bar-meta]', bar);
+      if (c) c.textContent = items.length === 1 ? t.common.serviceOne : fill(t.common.services, { n: items.length });
+      if (m) m.textContent = `${dur(tot.dur)} · ${price(tot.price)}`;
+      const go = $('[data-lu-bar-go]', bar);
+      const rv = $('[data-lu-bar-review]', bar);
+      if (go) go.hidden = onBook;
+      if (rv) rv.hidden = !onBook;
+      root.classList.toggle('has-bar', !bar.hidden);
+    };
+
+    const renderAll = () => {
+      renderBadges();
+      renderAddButtons();
+      renderServiceRows();
+      renderBasketList();
+      renderStylists();
+      renderDates();
+      renderTimes();
+      renderReceipt();
+      steps();
+      syncBar();
+    };
+
+    /* =========================================================
+       EVENTS (delegated)
+       ========================================================= */
+    root.addEventListener('click', (e) => {
+      const el = e.target as Element;
+      const same = el.closest<HTMLAnchorElement>('a[href^="#/"]');
+      if (same && same.getAttribute('href') === location.hash) {
+        lastHash = '';
+        route(false);
+        return;
+      }
+      const addBtn = el.closest<HTMLElement>('[data-lu-add]');
+      if (addBtn) {
+        const id = addBtn.dataset.luAdd as ServiceId;
+        if (has(id)) remove(id);
+        else add(id);
+        return;
+      }
+      const len = el.closest<HTMLElement>('[data-lu-len]');
+      if (len) {
+        const row = len.closest<HTMLElement>('[data-lu-svc]');
+        if (row) setLen(row.dataset.luSvc as ServiceId, len.dataset.luLen as Length);
+        return;
+      }
+      const bvar = el.closest<HTMLElement>('[data-lu-bvar]');
+      if (bvar) {
+        setLen(bvar.dataset.id as ServiceId, bvar.dataset.luBvar as Length);
+        requestAnimationFrame(() => $<HTMLElement>(`[data-lu-bvar="${bvar.dataset.luBvar}"][data-id="${bvar.dataset.id}"]`)?.focus());
+        return;
+      }
+      const brm = el.closest<HTMLElement>('[data-lu-brm]');
+      if (brm) {
+        remove(brm.dataset.luBrm as ServiceId);
+        requestAnimationFrame(() => ($<HTMLElement>('[data-lu-brm]') ?? $<HTMLElement>('[data-lu-quick]:not([hidden])'))?.focus());
+        return;
+      }
+      const quick = el.closest<HTMLElement>('[data-lu-quick]');
+      if (quick) {
+        add(quick.dataset.luQuick as ServiceId);
+        requestAnimationFrame(() => $<HTMLElement>('[data-lu-quick]:not([hidden])')?.focus());
+        return;
+      }
+      const combo = el.closest<HTMLElement>('[data-lu-combo]');
+      if (combo) {
+        const c = combos.find((x) => x.id === combo.dataset.luCombo);
+        if (!c) return;
+        c.items.forEach(([id, v]) => {
+          if (has(id)) items = items.map((i) => (i.id === id ? { id, v } : i));
+          else items = [...items, { id, v }];
+        });
+        toast(fill(t.common.addedToast, { name: H.combos[c.id].t }));
+        changed();
+        bump();
+        location.hash = '#/book';
+        return;
+      }
+      const day = el.closest<HTMLElement>('[data-lu-day]');
+      if (day) {
+        selDay = Number(day.dataset.luDay);
+        selTime = null;
+        renderAll();
+        requestAnimationFrame(() => $<HTMLElement>(`[data-lu-day="${selDay}"]`)?.focus());
+        return;
+      }
+      const tm = el.closest<HTMLElement>('[data-lu-time]');
+      if (tm) {
+        selTime = Number(tm.dataset.luTime);
+        renderAll();
+        requestAnimationFrame(() => $<HTMLElement>(`[data-lu-time="${selTime}"]`)?.focus());
+        return;
+      }
+      if (el.closest('[data-lu-clear]')) {
+        items = [];
+        selTime = null;
+        selDay = null;
+        stylist = 'any';
+        save();
+        renderAll();
+        toast(B.cleared);
+        say(B.cleared);
+        return;
+      }
+      if (el.closest('[data-lu-bar-review]')) {
+        const sum = $('#lu-summary');
+        sum?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        sum?.focus({ preventScroll: true });
+        return;
+      }
+      const info = el.closest<HTMLElement>('[data-lu-info]');
+      if (info) {
+        if (info.dataset.luInfo === 'directions') notice(H.directions, H.directionsBody, `${t.brand.full}\n${t.footer.address.join('\n')}`);
+        else notice(H.whatsapp, H.whatsappBody, t.footer.wa);
+        return;
+      }
+      const soc = el.closest<HTMLElement>('[data-lu-social]');
+      if (soc) {
+        notice(soc.dataset.luSocial || '', fill(t.footer.socialNote, { name: soc.dataset.luSocial || '' }));
+        return;
+      }
+      if (el.closest('[data-lu-top]')) {
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        $<HTMLElement>('.lu-logo')?.focus({ preventScroll: true });
+        return;
+      }
+      const pkg = el.closest<HTMLElement>('[data-lu-pkg]');
+      if (pkg) {
+        const sel = $<HTMLSelectElement>('[data-lu-bf-pkg]');
+        if (sel) {
+          sel.value = pkg.dataset.luPkg || '';
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const form = $('[data-lu-bform]');
+        form?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        $<HTMLInputElement>('#lu-bf-name')?.focus({ preventScroll: true });
+        return;
+      }
+      if (el.closest('[data-lu-new]')) {
+        items = [];
+        selTime = null;
+        selDay = null;
+        stylist = 'any';
+        done = false;
+        save();
+        $<HTMLFormElement>('[data-lu-dform]')?.reset();
+        showDone(false);
+        renderAll();
+        $<HTMLElement>('#lu-h-book')?.focus();
+        return;
+      }
+    });
+
+    root.addEventListener('change', (e) => {
+      const inp = e.target as HTMLInputElement;
+      if (inp.matches('[data-lu-sty]')) {
+        stylist = inp.value === 'any' ? 'any' : isSty(inp.value) ? inp.value : 'any';
+        save();
+        renderAll();
+      }
+    });
+
+    /* ---------- booking submit ---------- */
+    const dform = $<HTMLFormElement>('[data-lu-dform]');
+    const setErr = (key: string, msg: string) => {
+      const p = $(`[data-lu-err="${key}"]`);
+      if (!p) return;
+      p.textContent = msg;
+      p.hidden = !msg;
+      const id = p.id;
+      const field = id ? $(`[aria-describedby~="${id}"]`) : null;
+      if (field) {
+        if (msg) field.setAttribute('aria-invalid', 'true');
+        else field.removeAttribute('aria-invalid');
+      }
+    };
+    const showDone = (on: boolean) => {
+      const bk = $('[data-lu-book]');
+      const dn = $('[data-lu-done]');
+      if (bk) bk.hidden = on;
+      if (dn) dn.hidden = !on;
+      syncBar();
+    };
+    dform?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameIn = $<HTMLInputElement>('#lu-b-name');
+      const phoneIn = $<HTMLInputElement>('#lu-b-phone');
+      const notesIn = $<HTMLTextAreaElement>('#lu-b-notes');
+      const first = dform.querySelector<HTMLInputElement>('input[name="first"]')?.checked;
+      const errs: [string, string, HTMLElement | null][] = [];
+      if (!nameIn?.value.trim()) errs.push(['bname', B.errName, nameIn]);
+      if (!phoneOk(phoneIn?.value ?? '')) errs.push(['bphone', B.errPhone, phoneIn]);
+      ['bname', 'bphone'].forEach((k) => setErr(k, errs.find((x) => x[0] === k)?.[1] ?? ''));
+      const sum = $('[data-lu-dsum]');
+      const slot = currentSlot();
+      if (!items.length || !slot || errs.length) {
+        if (sum) {
+          sum.textContent = !items.length ? B.errBasket : !slot ? B.errTime : S.errSummary;
+          sum.hidden = false;
+        }
+        errs[0]?.[2]?.focus();
+        return;
+      }
+      if (sum) sum.hidden = true;
+      const tot = totals();
+      const ord = ordered();
+      const lines = [
+        B.pvTitle,
+        '',
+        `${B.name}: ${nameIn?.value.trim()}`,
+        `${B.phone}: ${phoneIn?.value.trim()}`,
+        `${B.pvDate}: ${fmtLong.format(days[selDay ?? 0].date)}`,
+        `${B.pvTime}: ${clock(slot.start)} – ${clock(slot.start + tot.dur)}`,
+        '',
+        `${B.pvServices}:`,
+        ...ord.map((i, n) => {
+          const s = spec(i.id, i.v);
+          return `• ${itemLabel(i)} · ${dur(s.dur)} · ${price(s.price)} — ${t.common.with} ${styName(slot.who[n])}`;
+        }),
+        '',
+        `${B.pvTotal}: ${dur(tot.dur)} · ${price(tot.price)}`,
+        `${B.pvDeposit}: ${tot.price > 60 ? B.deposit : B.pvDepositNone}`,
+      ];
+      if (notesIn?.value.trim()) lines.push(`${B.pvNotes}: ${notesIn.value.trim()}`);
+      if (first) lines.push(`${B.pvFirst} ✓`);
+      const text = lines.join('\n');
+      const rec = addBooking({
+        name: nameIn?.value.trim() ?? '',
+        phone: phoneIn?.value.trim() ?? '',
+        day: isoDay(days[selDay ?? 0].date),
+        start: slot.start,
+        dur: tot.dur,
+        price: tot.price,
+        services: ord.map((i) => itemLabel(i)),
+        stylist: list(slot.who.map((w) => styName(w)).filter((n, i, a) => a.indexOf(n) === i)),
+      });
+      const codeEl = $('[data-lu-done-code]');
+      if (codeEl) codeEl.textContent = fill(B.doneCode, { code: rec.code });
+      const earnEl = $('[data-lu-done-earn]');
+      if (earnEl) earnEl.textContent = fill(B.doneEarn, { n: pointsFor(tot.price) });
+      notice(B.noticeTitle, B.noticeBody, text);
+      done = true;
+      const pre = $('[data-lu-done-pre]');
+      if (pre) pre.textContent = text;
+      showDone(true);
+      const dn = $('[data-lu-done]');
+      dn?.scrollIntoView({ block: 'start' });
+      if (dn && !reduce) gsap.fromTo($('.lu-done__card', dn), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', clearProps: 'transform,opacity' });
+    });
+
+    /* =========================================================
+       SERVICES FILTER + LOOKBOOK FILTER
+       ========================================================= */
+    const catBtns = $$<HTMLButtonElement>('[data-lu-catf]');
+    const setCat = (c: string) => {
+      catBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.luCatf === c)));
+      const shown: HTMLElement[] = [];
+      $$('[data-lu-cat]').forEach((sec) => {
+        const ok = c === 'all' || sec.dataset.luCat === c;
+        sec.hidden = !ok;
+        if (ok) shown.push(sec);
+      });
+      if (!reduce) gsap.fromTo(shown, { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+    };
+    catBtns.forEach((b) => b.addEventListener('click', () => setCat(b.dataset.luCatf || 'all')));
+
+    const lookBtns = $$<HTMLButtonElement>('[data-lu-lookf]');
+    lookBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const c = b.dataset.luLookf || 'all';
+        lookBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const shown: HTMLElement[] = [];
+        $$('[data-lu-looks] > li').forEach((li) => {
+          const ok = c === 'all' || li.dataset.cat === c;
+          li.hidden = !ok;
+          li.classList.add('is-in');
+          if (ok) shown.push(li);
+        });
+        $('[data-lu-looks]')?.classList.toggle('is-filtered', c !== 'all');
+        if (!reduce) gsap.fromTo(shown, { scale: 0.96, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' });
+      })
+    );
+
+    /* =========================================================
+       BRIDAL INQUIRY
+       ========================================================= */
+    const bform = $<HTMLFormElement>('[data-lu-bform]');
+    let party = 1;
+    const partyV = $('[data-lu-party-v]');
+    const pkgSel = $<HTMLSelectElement>('[data-lu-bf-pkg]');
+    const setParty = (n: number) => {
+      party = Math.max(1, Math.min(12, n));
+      if (partyV) partyV.textContent = String(party);
+      $$<HTMLButtonElement>('[data-lu-party]').forEach((b) => {
+        const d = Number(b.dataset.luParty);
+        b.disabled = (d < 0 && party <= 1) || (d > 0 && party >= 12);
+      });
+    };
+    $$<HTMLButtonElement>('[data-lu-party]').forEach((b) => b.addEventListener('click', () => setParty(party + Number(b.dataset.luParty))));
+    pkgSel?.addEventListener('change', () => {
+      if (pkgSel.value === 'party' && party < 5) setParty(5);
+    });
+    setParty(1);
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const dateIn = $<HTMLInputElement>('[data-lu-bf-date]');
+    if (dateIn) dateIn.min = iso(tomorrow);
+    bform?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(bform);
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const date = String(fd.get('date') || '');
+      const occ = fd.getAll('occ').map(String);
+      const pkg = String(fd.get('pkg') || '') as PackageId | '';
+      const trial = String(fd.get('trial') || 'yes');
+      const notes = String(fd.get('notes') || '').trim();
+      const errs: [string, string, HTMLElement | null][] = [];
+      if (!name) errs.push(['name', S.errName, $('#lu-bf-name')]);
+      if (!phoneOk(phone)) errs.push(['phone', S.errPhone, $('#lu-bf-phone')]);
+      if (!date || date < iso(tomorrow)) errs.push(['date', S.errDate, $('#lu-bf-date')]);
+      if (!occ.length) errs.push(['occ', S.errOcc, bform.querySelector<HTMLElement>('input[name="occ"]')]);
+      ['name', 'phone', 'date', 'occ'].forEach((k) => setErr(k, errs.find((x) => x[0] === k)?.[1] ?? ''));
+      const sum = $('[data-lu-bf-sum]');
+      if (errs.length) {
+        if (sum) {
+          sum.textContent = S.errSummary;
+          sum.hidden = false;
+        }
+        errs[0][2]?.focus();
+        return;
+      }
+      if (sum) sum.hidden = true;
+      const [y, m, d] = date.split('-').map(Number);
+      const when = fmtLong.format(new Date(y, m - 1, d));
+      const occNames = S.occasionList.filter((o) => occ.includes(o.id)).map((o) => o.t);
+      const lines = [
+        S.pvTitle,
+        '',
+        `${S.name}: ${name}`,
+        `${S.phone}: ${phone}`,
+        `${S.date}: ${when}`,
+        `${S.pkg}: ${pkg ? S.packages[pkg].name : S.pkgUnsure}`,
+        `${S.party}: ${fill(S.pvGuests, { n: party })}`,
+        `${S.occasions}: ${list(occNames)}`,
+        `${S.pvTrial}: ${trial === 'yes' ? S.pvYes : S.pvLater}`,
+      ];
+      if (pkg) {
+        const included = pkg === 'party' ? 5 : 1;
+        const est = packagePrices[pkg] + Math.max(0, party - included) * 70;
+        lines.push(`${S.pvEst}: ${fill(t.common.from, { n: est })}`);
+      }
+      if (notes) lines.push('', notes);
+      notice(S.noticeTitle, S.noticeBody, lines.join('\n'));
+    });
+
+    /* =========================================================
+       GIFT CARD BUILDER
+       ========================================================= */
+    const gform = $<HTMLFormElement>('[data-lu-gform]');
+    const gcard = $('[data-lu-gcard]');
+    const GKEY = 'lulwa:gift';
+    let lastDesign = '';
+    const gGet = () => {
+      const fd = gform ? new FormData(gform) : new FormData();
+      const mode = String(fd.get('mode') || 'amount');
+      const amtRaw = String(fd.get('amount') || '50');
+      const custom = Number(fd.get('custom') || 0);
+      const gsvc = String(fd.get('gsvc') || 'facial') as ServiceId;
+      const value = mode === 'service' ? spec(gsvc, services[gsvc].variants ? 'medium' : null).price : amtRaw === 'custom' ? custom : Number(amtRaw);
+      return {
+        mode,
+        amtRaw,
+        custom,
+        gsvc,
+        value,
+        design: String(fd.get('design') || 'pearl'),
+        to: String(fd.get('to') || '').trim(),
+        from: String(fd.get('from') || '').trim(),
+        msg: String(fd.get('msg') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+      };
+    };
+    const gCode = (s: string) => {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+      const a = (h >>> 0).toString(36).toUpperCase().padStart(7, '0');
+      return `LU-${a.slice(0, 4)}-${a.slice(-4)}`;
+    };
+    const gRender = () => {
+      if (!gform || !gcard) return;
+      const g = gGet();
+      $$<HTMLElement>('[data-lu-gpanel]').forEach((p) => (p.hidden = p.dataset.luGpanel !== g.mode));
+      const cw = $('[data-lu-gcustom]');
+      if (cw) cw.hidden = !(g.mode === 'amount' && g.amtRaw === 'custom');
+      gcard.dataset.design = g.design;
+      const val = $('[data-lu-gval]', gcard);
+      const svc = $('[data-lu-gsvc]', gcard);
+      if (val) val.textContent = g.value > 0 ? price(g.value) : '—';
+      if (svc) {
+        svc.hidden = g.mode !== 'service';
+        svc.textContent = g.mode === 'service' ? svcName(g.gsvc) : '';
+      }
+      const to = $('[data-lu-gto]', gcard);
+      const from = $('[data-lu-gfrom]', gcard);
+      const msg = $('[data-lu-gmsg]', gcard);
+      if (to) to.textContent = g.to || G.cardDefaultTo;
+      if (from) from.textContent = g.from || G.cardDefaultFrom;
+      if (msg) {
+        msg.textContent = g.msg || G.messagePh;
+        msg.classList.toggle('is-ph', !g.msg);
+      }
+      const code = $('[data-lu-gcode]', gcard);
+      if (code) code.textContent = gCode(`${g.to}|${g.from}|${g.value}|${g.design}`);
+      const cnt = $('[data-lu-gcount]');
+      const msgIn = $<HTMLTextAreaElement>('#lu-g-msg');
+      if (cnt && msgIn) cnt.textContent = fill(G.left, { n: 160 - msgIn.value.length });
+      if (g.design !== lastDesign) {
+        if (lastDesign && !reduce) gsap.fromTo(gcard, { rotateY: -14, scale: 0.97 }, { rotateY: 0, scale: 1, duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
+        lastDesign = g.design;
+      }
+    };
+    const gSave = () => {
+      if (!gform) return;
+      try {
+        const fd = new FormData(gform);
+        const o: Record<string, string> = {};
+        fd.forEach((v, k) => (o[k] = String(v)));
+        window.localStorage.setItem(GKEY, JSON.stringify(o));
+      } catch {
+        /* ignore */
+      }
+    };
+    const gRestore = () => {
+      if (!gform) return;
+      try {
+        const raw = window.localStorage.getItem(GKEY);
+        if (!raw) return;
+        const o = JSON.parse(raw) as Record<string, unknown>;
+        Object.entries(o).forEach(([k, v]) => {
+          if (typeof v !== 'string') return;
+          const els = Array.from(gform.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`));
+          els.forEach((el) => {
+            if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) el.checked = el.value === v;
+            else el.value = v.slice(0, 160);
+          });
+        });
+      } catch {
+        /* ignore */
+      }
+    };
+    if (gform) {
+      gRestore();
+      gform.addEventListener('input', () => {
+        gRender();
+        gSave();
+      });
+      gform.addEventListener('change', () => {
+        gRender();
+        gSave();
+      });
+      $('[data-lu-gprint]')?.addEventListener('click', () => {
+        gRender();
+        window.print();
+      });
+      $('[data-lu-greset]')?.addEventListener('click', () => {
+        gform.reset();
+        try {
+          window.localStorage.removeItem(GKEY);
+        } catch {
+          /* ignore */
+        }
+        ['amount', 'to', 'gphone'].forEach((k) => setErr(k, ''));
+        gRender();
+        $<HTMLInputElement>('input[name="mode"]')?.focus();
+      });
+      gform.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = gGet();
+        const errs: [string, string, HTMLElement | null][] = [];
+        if (!(g.value >= 10 && g.value <= 500)) errs.push(['amount', G.errAmount, $('#lu-g-custom')]);
+        if (!g.to) errs.push(['to', G.errTo, $('#lu-g-to')]);
+        if (g.phone && !phoneOk(g.phone)) errs.push(['gphone', G.errPhone, $('#lu-g-phone')]);
+        ['amount', 'to', 'gphone'].forEach((k) => setErr(k, errs.find((x) => x[0] === k)?.[1] ?? ''));
+        if (errs.length) {
+          errs[0][2]?.focus();
+          return;
+        }
+        const code = gCode(`${g.to}|${g.from}|${g.value}|${g.design}`);
+        const lines = [
+          fill(G.waHello, { to: g.to }),
+          '',
+          fill(G.waLine, { from: g.from || G.cardDefaultFrom }),
+          `${G.waValue}: ${g.mode === 'service' ? `${svcName(g.gsvc)} (${price(g.value)})` : price(g.value)}`,
+          g.msg ? (lang === 'ar' ? `«${g.msg}»` : `“${g.msg}”`) : '',
+          '',
+          `${G.waCode}: ${code}`,
+          G.cardValid,
+          G.waBook,
+        ].filter((l, i, arr) => !(l === '' && arr[i - 1] === ''));
+        if (g.phone) lines.unshift(`→ ${g.phone}`, '');
+        notice(G.noticeTitle, G.noticeBody, lines.join('\n'));
+        if (!reduce) gsap.fromTo(gcard, { y: 0 }, { y: -10, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out', clearProps: 'transform' });
+      });
+      gRender();
+    }
+
+    /* =========================================================
+       ROUTER
+       ========================================================= */
+    const views = $$('[data-view]');
+    const routes = views.map((v) => v.dataset.view as string);
+    const parse = () => {
+      const h = location.hash;
+      if (h === '' || h === '#' || h === '#/') return { view: 'home', params: new URLSearchParams() };
+      if (!h.startsWith('#/')) return null;
+      const [path, qs] = h.slice(2).split('?');
+      return { view: routes.includes(path) ? path : 'missing', params: new URLSearchParams(qs || '') };
+    };
+    const enter = (view: HTMLElement, first: boolean) => {
+      if (reduce) return;
+      if (view.dataset.view === 'home') {
+        gsap.fromTo($$('[data-hl]', view), { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.12, delay: first ? 0.15 : 0, clearProps: 'transform' });
+        const art = $('[data-lu-heroart]', view);
+        if (art) gsap.fromTo(art, { opacity: 0, y: 30, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: 'power3.out', delay: 0.1, clearProps: 'transform,opacity' });
+        const chip = $('[data-lu-chip]', view);
+        if (chip) gsap.fromTo(chip, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'back.out(1.6)', delay: 0.8, clearProps: 'transform,opacity' });
+      }
+      gsap.fromTo($$('[data-rv]', view).slice(0, 14), { y: 22, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.05, clearProps: 'transform,opacity' });
+    };
+    let lastHash = '';
+    const route = (first: boolean) => {
+      const r = parse();
+      if (!r) return;
+      setMenu(false);
+      const changedView = r.view !== currentView || first;
+      currentView = r.view;
+      views.forEach((v) => (v.hidden = v.dataset.view !== r.view));
+      const bridal = r.view === 'services' && r.params.get('s') === 'bridal';
+      const navId = bridal ? 'bridal' : r.view;
+      $$('[data-lu-nav]').forEach((a) => {
+        if (a.dataset.luNav === navId) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+
+      if (r.view === 'services') {
+        const c = r.params.get('cat');
+        if (c) setCat(c);
+      }
+      const pre = $('[data-lu-prenote]');
+      if (pre) pre.hidden = true;
+      if (r.view === 'book') {
+        const addP = r.params.get('add');
+        if (addP && isSvc(addP) && !has(addP)) add(addP, lenOf(addP), true);
+        const st = r.params.get('stylist');
+        if (st && isSty(st)) {
+          if (!items.length || canDo(st)) {
+            stylist = st;
+            save();
+            if (pre) {
+              pre.textContent = fill(B.preStylist, { name: styName(st) });
+              pre.hidden = false;
+            }
+          } else if (pre) {
+            pre.textContent = `${styName(st)} — ${fill(B.cantDo, { list: list(missing(st)) })}`;
+            pre.hidden = false;
+          }
+        }
+        if (done) showDone(true);
+        else showDone(false);
+        renderAll();
+      }
+      if (r.view === 'gift') {
+        const svc = r.params.get('service');
+        if (svc && isSvc(svc) && gform) {
+          const m = gform.querySelector<HTMLInputElement>('input[name="mode"][value="service"]');
+          const sv = gform.querySelector<HTMLInputElement>(`input[name="gsvc"][value="${svc}"]`);
+          if (m && sv) {
+            m.checked = true;
+            sv.checked = true;
+            gRender();
+          }
+        }
+      }
+      if (r.view === 'my') myCtl?.refresh();
+      syncBar();
+
+      const view = views.find((v) => v.dataset.view === r.view);
+      if (bridal) {
+        requestAnimationFrame(() => {
+          const sec = $('#lu-bridal');
+          sec?.scrollIntoView({ behavior: first || reduce ? 'auto' : 'smooth', block: 'start' });
+          sec?.focus({ preventScroll: true });
+        });
+      } else if (!first && location.hash !== lastHash) {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+      lastHash = location.hash;
+      if (view && changedView) {
+        enter(view, first);
+        if (!first && !bridal) view.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+      }
+    };
+
+    /* ---------- my bookings (#/my) ---------- */
+    const myRoot = $<HTMLElement>('[data-lu-my]');
+    const dayFmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    const myCtl = myRoot
+      ? mountMyBookings(myRoot, {
+          lang,
+          L: t.my,
+          fmt: { price, dur, clock, day: (iso) => dayFmt.format(new Date(`${iso}T00:00:00`)) },
+          toast,
+        })
+      : null;
+
+    /* ---------- reviews rating filter ---------- */
+    const revItems = $$<HTMLElement>('[data-lu-rev]');
+    const revBtns = $$<HTMLButtonElement>('[data-lu-revf]');
+    const revCount = $('[data-lu-revcount]');
+    const revEmpty = $('[data-lu-revempty]');
+    const setRev = (v: string) => {
+      let shown = 0;
+      revItems.forEach((li) => {
+        const r = Number(li.dataset.rating);
+        const on = v === 'all' || (v === '5' ? r === 5 : r >= 4);
+        li.hidden = !on;
+        if (on) shown++;
+      });
+      revBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.luRevf === v)));
+      if (revCount) revCount.textContent = fill(H.revCount, { n: shown, total: revItems.length });
+      if (revEmpty) revEmpty.hidden = shown > 0;
+    };
+    revBtns.forEach((b) => b.addEventListener('click', () => setRev(b.dataset.luRevf ?? 'all')));
+    setRev('all');
+
+    /* ---------- boot ---------- */
+    renderAll();
+    window.addEventListener('hashchange', () => route(false));
+    route(true);
+  }
+</script>
+
+<style is:global>
+/* zero-specificity resets (global so Astro scoping cannot raise their weight) */
+  :where(.lu h1, .lu h2, .lu h3, .lu p, .lu ul, .lu ol, .lu dl, .lu dd, .lu figure, .lu blockquote, .lu fieldset, .lu pre) { margin: 0; }
+  :where(.lu ul, .lu ol) { padding: 0; list-style: none; }
+  :where(.lu fieldset) { border: 0; padding: 0; min-width: 0; }
+  :where(.lu legend) { padding: 0; }
+  :where(.lu a) { color: inherit; text-decoration: none; }
+  :where(.lu button) { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+  :where(.lu img, .lu svg) { display: block; max-width: 100%; }
+</style>
+<style is:global>
+  /* ===== LULWA — every selector is scoped under .lu / lu- so nothing leaks into other demos ===== */
+  body:has(.lu) { margin: 0; background: #fbf6f1; }
+
+  .lu {
+    --pearl: #fbf6f1;
+    --pearl-2: #f6ede6;
+    --pearl-3: #efe3d9;
+    --white: #fffdfb;
+    --blush: #efcfc8;
+    --blush-2: #f8e6e1;
+    --champ: #d6b47e;
+    --champ-ink: #8a6a35;
+    --plum: #4a1f3d;
+    --plum-2: #6b2b4c;
+    --plum-3: #2e1226;
+    --mauve: #9a6b84;
+    --ink: #3a1b31;
+    --mute: #6f5866;
+    --line: rgba(74, 31, 61, 0.12);
+    --line-2: rgba(74, 31, 61, 0.24);
+    --pearl-grad: linear-gradient(135deg, #fffdfb 0%, #f8e9e4 36%, #f2e3d6 68%, #fbf6f1 100%);
+    --sheen: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.7) 48%, transparent 66%);
+    --shadow: 0 30px 60px -36px rgba(74, 31, 61, 0.38);
+    --shadow-sm: 0 14px 30px -22px rgba(74, 31, 61, 0.4);
+    --fd: 'Cormorant Garamond', 'El Messiri', Georgia, 'Times New Roman', serif;
+    --fdw: 500;
+    --fb: 'Jost', 'Almarai', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --gutter: clamp(16px, 4.5vw, 56px);
+    --head-h: 76px;
+    --r: 22px;
+    --arch: 999px 999px 18px 18px;
+    --dx: 1;
+    position: relative;
+    min-height: 100vh;
+    background: var(--pearl);
+    color: var(--ink);
+    font-family: var(--fb);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.65;
+    overflow-x: clip;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .lu:lang(ar) {
+    --fd: 'El Messiri', 'Almarai', Georgia, serif;
+    --fdw: 600;
+    --fb: 'Almarai', 'El Messiri', system-ui, sans-serif;
+    line-height: 1.85;
+  }
+  [dir='rtl'] .lu { --dx: -1; }
+  .lu :lang(ar) { letter-spacing: 0 !important; }
+  .lu:lang(ar) em, .lu:lang(ar) i { font-style: normal; }
+
+  .lu *, .lu *::before, .lu *::after { box-sizing: border-box; }
+  .lu [hidden] { display: none !important; }
+  .lu :focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; border-radius: 6px; }
+  .lu [tabindex='-1']:focus { outline: none; }
+  .lu ::selection { background: var(--blush); color: var(--plum-3); }
+
+  .lu-sr {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .lu-skip {
+    position: absolute; z-index: 100; inset-inline-start: 12px; top: -80px;
+    padding: 12px 20px; border-radius: 999px; background: var(--plum); color: var(--pearl); font-weight: 500;
+  }
+  .lu-skip:focus { top: 12px; }
+  .lu-wrap { width: min(1240px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  .lu-ico { flex: none; }
+  .lu-flip { transform: scaleX(var(--dx)); transition: transform 0.3s ease; }
+
+  /* ---------- type ---------- */
+  .lu-kicker {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12.5px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: var(--champ-ink);
+  }
+  .lu-kicker::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--champ)); box-shadow: 0 0 0 4px rgba(214, 180, 126, 0.2); }
+  .lu:lang(ar) .lu-kicker { font-size: 14px; font-weight: 700; }
+  .lu-h2 {
+    margin-top: 12px; font-family: var(--fd); font-weight: var(--fdw); color: var(--plum);
+    font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.01em; text-wrap: balance;
+  }
+  .lu:lang(ar) .lu-h2 { font-size: clamp(1.8rem, 3.6vw, 2.8rem); line-height: 1.35; }
+  .lu-h2--xl { font-size: clamp(2.4rem, 6vw, 4.6rem); }
+  .lu:lang(ar) .lu-h2--xl { font-size: clamp(2rem, 4.6vw, 3.5rem); }
+  .lu-h3 { font-family: var(--fd); font-weight: var(--fdw); color: var(--plum); font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.15; }
+  .lu:lang(ar) .lu-h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.4; }
+  .lu-ptitle {
+    margin-top: 14px; font-family: var(--fd); font-weight: var(--fdw); color: var(--plum);
+    font-size: clamp(2.8rem, 7.4vw, 5.8rem); line-height: 0.98; letter-spacing: -0.015em; max-width: 16ch; text-wrap: balance;
+  }
+  .lu:lang(ar) .lu-ptitle { font-size: clamp(2.2rem, 5.4vw, 4.2rem); line-height: 1.3; }
+  .lu-lede { margin-top: 18px; max-width: 58ch; color: var(--mute); font-size: clamp(1.02rem, 1.3vw, 1.14rem); font-weight: 300; }
+  .lu:lang(ar) .lu-lede { font-weight: 400; }
+  .lu-note { margin-top: 18px; font-size: 13px; color: var(--mute); font-style: italic; }
+  .lu-meta { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: 14px; }
+
+  /* ---------- buttons ---------- */
+  .lu-btn {
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 50px; padding: 0 26px; border: 1px solid transparent; border-radius: 999px; overflow: hidden;
+    font-family: var(--fb); font-size: 15px; font-weight: 500; letter-spacing: 0.04em; line-height: 1.15; text-align: center;
+    cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+  .lu:lang(ar) .lu-btn { font-weight: 700; letter-spacing: 0; }
+  .lu-btn::after { content: ''; position: absolute; inset: 0; background: var(--sheen); transform: translateX(-120%); transition: transform 0.7s ease; pointer-events: none; }
+  .lu-btn:hover::after { transform: translateX(120%); }
+  .lu-btn:active { transform: translateY(1px); }
+  .lu-btn:hover .lu-flip, .lu-link:hover .lu-flip { transform: scaleX(var(--dx)) translateX(4px); }
+  .lu-btn--lg { min-height: 58px; padding: 0 32px; font-size: 16px; }
+  .lu-btn--sm { min-height: 44px; padding: 0 18px; font-size: 14px; }
+  .lu-btn--block { width: 100%; }
+  .lu-btn--plum { background: var(--plum); color: var(--pearl); box-shadow: 0 14px 28px -16px rgba(74, 31, 61, 0.7); }
+  .lu-btn--plum:hover { background: var(--plum-2); }
+  .lu-btn--line { border-color: var(--line-2); color: var(--plum); background: rgba(255, 253, 251, 0.6); }
+  .lu-btn--line:hover { border-color: var(--plum); background: var(--white); }
+  .lu-btn--pearl { background: var(--pearl-grad); color: var(--plum); border-color: rgba(214, 180, 126, 0.55); }
+  .lu-btn--pearl:hover { border-color: var(--champ); box-shadow: 0 10px 24px -14px rgba(138, 106, 53, 0.6); }
+  .lu-btn--ghost { color: var(--plum); border-color: transparent; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-2); }
+  .lu-btn--ghost:hover { text-decoration-color: var(--plum); background: rgba(74, 31, 61, 0.04); }
+  .lu-link {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--plum); font-weight: 500;
+    background: linear-gradient(var(--champ), var(--champ)) no-repeat 0 calc(100% - 8px) / 100% 1px;
+    transition: background-size 0.3s ease;
+  }
+  [dir='rtl'] .lu-link { background-position: 100% calc(100% - 8px); }
+  .lu-link:hover { background-size: 0 1px; }
+  .lu-stars { display: inline-flex; gap: 2px; color: var(--champ); }
+
+  /* ---------- header ---------- */
+  .lu-head {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(251, 246, 241, 0.86); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid transparent; transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .lu-head.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 10px 30px -26px rgba(74, 31, 61, 0.5); }
+  .lu-head__in { width: min(1240px, 100% - 2 * var(--gutter)); margin-inline: auto; height: var(--head-h); display: flex; align-items: center; gap: 20px; }
+  .lu-logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--plum); }
+  .lu-nav { margin-inline-start: auto; }
+  .lu-nav ul { display: flex; gap: 2px; }
+  .lu-nav a {
+    position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+    font-size: 15px; color: var(--mute); transition: color 0.2s ease;
+  }
+  .lu-nav a::after {
+    content: ''; position: absolute; left: 50%; bottom: 6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%;
+    background: var(--champ); transform: scale(0); transition: transform 0.3s ease;
+  }
+  .lu-nav a:hover, .lu-nav a[aria-current='page'] { color: var(--plum); }
+  .lu-nav a[aria-current='page']::after, .lu-nav a:hover::after { transform: scale(1); }
+  .lu-head__act { display: flex; align-items: center; gap: 10px; }
+  .lu-basket {
+    position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    color: var(--plum); border: 1px solid var(--line-2); background: var(--white); transition: border-color 0.2s ease;
+  }
+  .lu-basket:hover { border-color: var(--plum); }
+  .lu-basket__n {
+    position: absolute; top: -3px; inset-inline-end: -3px; display: inline-grid; place-items: center; min-width: 21px; height: 21px; padding: 0 5px;
+    border-radius: 99px; background: var(--plum); color: var(--pearl); font-size: 11.5px; font-weight: 600; line-height: 1; border: 2px solid var(--pearl);
+  }
+  .lu-head__cta { min-height: 46px; padding: 0 22px; font-size: 14.5px; }
+  .lu-burger { display: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-2); align-items: center; justify-content: center; }
+  .lu-burger__lines { display: grid; gap: 5px; width: 18px; }
+  .lu-burger__lines i { display: block; height: 1.5px; background: var(--plum); border-radius: 2px; transition: transform 0.3s ease, opacity 0.3s ease; }
+  .lu.is-menu .lu-burger__lines i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .lu.is-menu .lu-burger__lines i:nth-child(2) { opacity: 0; }
+  .lu.is-menu .lu-burger__lines i:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+  .lu-menu {
+    position: fixed; z-index: 49; inset: var(--head-h) 0 0 0; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 26px; padding: 18px var(--gutter) 110px;
+    background: var(--pearl-grad); border-top: 1px solid var(--line);
+    animation: lu-fade 0.35s ease;
+  }
+  .lu-menu ul { display: grid; }
+  .lu-menu a:not(.lu-btn) {
+    display: flex; align-items: baseline; gap: 16px; min-height: 64px; padding-block: 10px; border-bottom: 1px solid var(--line);
+    font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.15; color: var(--plum);
+  }
+  .lu-menu a[aria-current='page'] { font-style: italic; }
+  .lu-menu__n { min-width: 2.4em; font-family: var(--fb); font-size: 12px; font-style: normal; letter-spacing: 0.14em; color: var(--champ-ink); }
+  .lu-menu__foot { color: var(--mute); font-size: 14px; }
+  @keyframes lu-fade { from { opacity: 0; transform: translateY(-8px); } }
+  @media (max-width: 1039px) {
+    .lu-nav, .lu-head__cta { display: none; }
+    .lu-burger { display: inline-flex; }
+    .lu-head__act { margin-inline-start: auto; }
+  }
+  @media (min-width: 1040px) { .lu-menu { display: none !important; } }
+
+  /* ---------- reveal ---------- */
+  .lu.is-motion [data-sr] { opacity: 0; transform: translateY(26px); transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .lu.is-motion [data-sr].is-in { opacity: 1; transform: none; }
+
+  /* ---------- section heads ---------- */
+  .lu-sechead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 40px; margin-bottom: clamp(28px, 4vw, 48px); }
+  .lu-sechead--center { flex-direction: column; align-items: center; text-align: center; }
+  .lu-sechead--center .lu-lede { margin-inline: auto; }
+  .lu-sechead__aside { max-width: 40ch; color: var(--mute); }
+  .lu-phead { padding-block: clamp(40px, 7vw, 92px) clamp(24px, 4vw, 44px); }
+  .lu-phead--center { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .lu-phead--center .lu-ptitle, .lu-phead--center .lu-lede { margin-inline: auto; }
+  .lu-prenote {
+    display: inline-flex; margin-top: 18px; padding: 10px 16px; border-radius: 14px; background: var(--blush-2); color: var(--plum); font-size: 14.5px;
+    border: 1px solid rgba(74, 31, 61, 0.1);
+  }
+
+  /* ================= HOME ================= */
+  .lu-hero { position: relative; overflow: clip; padding-block: clamp(28px, 5vw, 72px) clamp(56px, 8vw, 110px); background: radial-gradient(1200px 600px at 85% 10%, rgba(239, 207, 200, 0.55), transparent 60%), radial-gradient(800px 500px at 0% 100%, rgba(214, 180, 126, 0.16), transparent 60%); }
+  [dir='rtl'] .lu-hero { background: radial-gradient(1200px 600px at 15% 10%, rgba(239, 207, 200, 0.55), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(214, 180, 126, 0.16), transparent 60%); }
+  .lu-hero__grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); align-items: center; gap: clamp(28px, 5vw, 80px); }
+  .lu-hero__title {
+    margin-top: 20px; font-family: var(--fd); font-weight: var(--fdw); color: var(--plum);
+    font-size: clamp(3.2rem, 8.2vw, 7.4rem); line-height: 0.95; letter-spacing: -0.02em;
+  }
+  .lu:lang(ar) .lu-hero__title { font-size: clamp(2.6rem, 6.4vw, 5.4rem); line-height: 1.32; }
+  .lu-hero__l { display: block; overflow: hidden; padding-block: 0.04em 0.08em; }
+  .lu-hero__l > * { display: inline-block; }
+  .lu-hero__l--em em { font-style: italic; font-weight: 400; color: var(--plum-2); background: linear-gradient(100deg, var(--plum-2), var(--mauve) 60%, var(--champ-ink)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-inline-end: 0.08em; }
+  .lu-hero__sub { margin-top: 24px; max-width: 50ch; font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: var(--mute); font-weight: 300; }
+  .lu:lang(ar) .lu-hero__sub { font-weight: 400; }
+  .lu-hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .lu-hero__rating { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; font-size: 14px; color: var(--mute); }
+  .lu-hero__art { position: relative; justify-self: center; width: min(100%, 470px); }
+  .lu-heroart { width: 100%; height: auto; filter: drop-shadow(0 40px 50px rgba(74, 31, 61, 0.18)); }
+  .lu-heroart--ph { aspect-ratio: 460 / 560; overflow: hidden; border-radius: 999px 999px 24px 24px; background: var(--pearl-2); }
+  .lu-ha-float { animation: lu-float 7s ease-in-out infinite; transform-box: fill-box; }
+  .lu-ha-spark { animation: lu-twinkle 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .lu-ha-hair { animation: lu-sway 9s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+  @keyframes lu-float { 50% { transform: translateY(-10px); } }
+  @keyframes lu-twinkle { 50% { opacity: 0.35; transform: scale(0.85); } }
+  @keyframes lu-sway { 50% { transform: skewX(-1.2deg); } }
+  .lu-hero__chip {
+    position: absolute; inset-inline-start: -6%; bottom: 12%; display: grid; gap: 2px; padding: 14px 18px 14px 18px; max-width: 250px;
+    border-radius: 18px; background: rgba(255, 253, 251, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(214, 180, 126, 0.45); box-shadow: var(--shadow); color: var(--plum);
+  }
+  .lu-hero__chip-k { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-hero__chip-k { font-size: 12px; }
+  .lu-hero__chip strong { font-family: var(--fd); font-weight: 600; font-size: 1.25rem; line-height: 1.2; }
+  .lu-hero__chip-m { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--mute); }
+  @media (max-width: 860px) {
+    .lu-hero__grid { grid-template-columns: 1fr; }
+    .lu-hero__art { width: min(86%, 380px); order: -1; }
+    .lu-hero__chip { inset-inline-start: -4%; bottom: 8%; padding: 10px 14px; }
+  }
+
+  /* how */
+  .lu-how { padding-block: clamp(56px, 8vw, 110px); }
+  .lu-how__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+  .lu-how__item {
+    position: relative; padding: 70px 28px 32px; text-align: center; border-radius: var(--arch);
+    background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.35); box-shadow: var(--shadow-sm);
+  }
+  .lu-how__n {
+    position: absolute; top: 20px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px; font-weight: 600; color: var(--plum); background: var(--white); border: 1px solid rgba(214, 180, 126, 0.6);
+  }
+  .lu-how__item h3 { margin-top: 18px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.7rem; line-height: 1.2; color: var(--plum); }
+  .lu:lang(ar) .lu-how__item h3 { font-size: 1.4rem; line-height: 1.5; }
+  .lu-how__item p { margin-top: 10px; color: var(--mute); }
+  @media (max-width: 760px) { .lu-how__list { grid-template-columns: 1fr; } .lu-how__item { padding: 64px 22px 26px; } }
+
+  /* signature */
+  .lu-sig { padding-bottom: clamp(56px, 8vw, 110px); }
+  .lu-sig__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .lu-sigcard { display: flex; flex-direction: column; padding: 12px 12px 18px; border-radius: 26px; background: var(--white); border: 1px solid var(--line); transition: box-shadow 0.3s ease, transform 0.3s ease; }
+  .lu-sigcard:hover { box-shadow: var(--shadow); }
+  .lu-sigcard__art { overflow: hidden; border-radius: var(--arch); aspect-ratio: 300 / 340; background: var(--pearl-2); }
+  .lu-sigcard__art .lu-look { width: 100%; height: 100%; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .lu-sigcard:hover .lu-look { transform: scale(1.05); }
+  .lu-sigcard__cat { margin: 16px 8px 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-sigcard__cat { font-size: 13px; }
+  .lu-sigcard__name { margin: 4px 8px 0; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.6rem; line-height: 1.15; color: var(--plum); }
+  .lu:lang(ar) .lu-sigcard__name { font-size: 1.3rem; line-height: 1.5; }
+  .lu-sigcard__desc { margin: 6px 8px 0; color: var(--mute); font-size: 14.5px; flex: 1; }
+  .lu-sigcard__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 8px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+  .lu-sigcard__price { font-weight: 500; color: var(--plum); }
+  .lu-sigcard .lu-add { margin-inline: 8px; }
+  @media (max-width: 1040px) { .lu-sig__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .lu-sig__grid { grid-template-columns: 1fr; } }
+
+  /* add toggle */
+  .lu-add {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px 0 8px;
+    border-radius: 999px; border: 1px solid var(--line-2); color: var(--plum); background: var(--white); font-weight: 500; font-size: 14.5px;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  [dir='rtl'] .lu-add { padding: 0 8px 0 18px; }
+  .lu-add__i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--blush-2); transition: transform 0.35s ease, background-color 0.25s ease; }
+  .lu-add:hover { border-color: var(--plum); }
+  .lu-add[aria-pressed='true'] { background: var(--plum); color: var(--pearl); border-color: var(--plum); }
+  .lu-add[aria-pressed='true'] .lu-add__i { background: rgba(255, 255, 255, 0.16); transform: rotate(45deg); }
+
+  /* combos */
+  .lu-combos { padding-block: clamp(56px, 8vw, 110px); background: linear-gradient(180deg, var(--pearl), var(--blush-2) 30%, var(--blush-2) 70%, var(--pearl)); }
+  .lu-combos__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .lu-combo { position: relative; display: flex; flex-direction: column; padding: 30px 26px 26px; border-radius: var(--r); background: rgba(255, 253, 251, 0.85); border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-sm); }
+  .lu-combo__n { position: absolute; top: 18px; inset-inline-end: 22px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 2.6rem; line-height: 1; color: var(--blush); }
+  .lu-combo__t { font-family: var(--fd); font-weight: var(--fdw); font-size: 1.9rem; line-height: 1.1; color: var(--plum); }
+  .lu:lang(ar) .lu-combo__t { font-size: 1.5rem; line-height: 1.45; }
+  .lu-combo__b { margin-top: 8px; color: var(--mute); font-size: 15px; }
+  .lu-combo__items { margin-top: 18px; display: grid; gap: 6px; flex: 1; align-content: start; }
+  .lu-combo__items li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px dotted var(--line-2); font-size: 14.5px; }
+  .lu-combo__items small { color: var(--mute); }
+  .lu-combo__tot { display: flex; align-items: center; justify-content: space-between; margin-block: 16px 18px; color: var(--mute); font-size: 14px; }
+  .lu-combo__tot span { display: inline-flex; align-items: center; gap: 6px; }
+  .lu-combo__tot strong { font-family: var(--fd); font-size: 1.7rem; font-weight: 600; color: var(--plum); }
+  @media (max-width: 900px) { .lu-combos__grid { grid-template-columns: 1fr; } }
+
+  /* chips */
+  .lu-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lu-chips--scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-block: 4px; margin-inline: -4px; padding-inline: 4px; }
+  .lu-chips--scroll::-webkit-scrollbar { display: none; }
+  .lu-chip {
+    flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: var(--white); color: var(--plum); font-size: 14.5px; white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .lu-chip small { font-size: 12px; color: var(--mute); }
+  .lu-chip:hover { border-color: var(--plum); }
+  .lu-chip[aria-pressed='true'] { background: var(--plum); border-color: var(--plum); color: var(--pearl); }
+  .lu-chip[aria-pressed='true'] small { color: rgba(251, 246, 241, 0.7); }
+  .lu-chip--bridal { background: var(--pearl-grad); border-color: rgba(214, 180, 126, 0.6); }
+  .lu-chip--add { border-style: dashed; }
+
+  /* lookbook */
+  .lu-lookbook { padding-block: clamp(56px, 8vw, 110px); }
+  .lu-looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(190px, 22vw, 290px); grid-auto-flow: dense; gap: clamp(10px, 1.6vw, 18px); }
+  .lu-lookitem figure { position: relative; height: 100%; }
+  .lu-lookitem__art { overflow: hidden; height: 100%; border-radius: 20px; background: var(--pearl-2); }
+  .lu-lookitem--tall { grid-row: span 2; }
+  .lu-lookitem--tall .lu-lookitem__art { border-radius: var(--arch); }
+  .lu-lookitem .lu-look { width: 100%; height: 100%; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .lu-lookitem:hover .lu-look { transform: scale(1.06); }
+  .lu-lookitem figcaption {
+    position: absolute; inset-inline: 10px; bottom: 10px; display: grid; gap: 0; padding: 10px 14px; border-radius: 14px;
+    background: rgba(255, 253, 251, 0.9); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 14px; color: var(--plum);
+    transform: translateY(6px); opacity: 0.94; transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+  .lu-lookitem:hover figcaption { transform: none; opacity: 1; }
+  .lu-lookitem figcaption small { font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-lookitem figcaption small { font-size: 12px; }
+  .lu-looks.is-filtered .lu-lookitem--tall { grid-row: auto; }
+  @media (max-width: 900px) { .lu-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(180px, 44vw, 280px); } }
+
+  /* reviews */
+  .lu-reviews { padding-block: clamp(56px, 8vw, 100px); background: var(--plum); color: var(--pearl); position: relative; overflow: clip; }
+  .lu-reviews::before { content: ''; position: absolute; width: 900px; height: 900px; top: -480px; inset-inline-end: -300px; border-radius: 50%; border: 1px solid rgba(214, 180, 126, 0.25); box-shadow: 0 0 0 60px rgba(214, 180, 126, 0.04), 0 0 0 140px rgba(214, 180, 126, 0.03); pointer-events: none; }
+  .lu-reviews .lu-h2 { color: var(--pearl); }
+  .lu-reviews .lu-kicker { color: var(--champ); }
+  .lu-reviews__grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+  .lu-review { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 30px 28px; border-radius: var(--r); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(214, 180, 126, 0.25); }
+  .lu-review blockquote { flex: 1; font-family: var(--fd); font-size: 1.45rem; line-height: 1.35; font-style: italic; font-weight: 400; }
+  .lu:lang(ar) .lu-review blockquote { font-size: 1.15rem; line-height: 1.8; font-style: normal; }
+  .lu-review figcaption { display: grid; font-size: 14px; }
+  .lu-review figcaption strong { font-weight: 500; }
+  .lu-review figcaption span { color: rgba(251, 246, 241, 0.68); }
+  @media (max-width: 900px) { .lu-reviews__grid { grid-template-columns: 1fr; } }
+
+  /* gift band */
+  .lu-giftband {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 32px; margin-block: clamp(56px, 8vw, 110px) 0;
+    padding: clamp(28px, 5vw, 64px); border-radius: 36px; background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.4); overflow: hidden;
+  }
+  .lu-giftband .lu-btn { margin-top: 24px; }
+  .lu-giftband__cards { position: relative; min-height: 240px; }
+  .lu-giftband__cards .lu-gcard--mini { position: absolute; width: min(72%, 300px); }
+  .lu-giftband__cards .lu-gcard--mini:first-child { top: 0; inset-inline-start: 4%; transform: rotate(-7deg); }
+  .lu-giftband__cards .lu-gcard--mini:last-child { bottom: 0; inset-inline-end: 4%; transform: rotate(5deg); }
+  @media (max-width: 760px) { .lu-giftband { grid-template-columns: 1fr; } .lu-giftband__cards { min-height: 220px; } }
+
+  /* faq */
+  .lu-faq { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); padding-block: clamp(56px, 8vw, 110px); }
+  .lu-faq__list { display: grid; }
+  .lu-faq__item { border-bottom: 1px solid var(--line); }
+  .lu-faq__item:first-child { border-top: 1px solid var(--line); }
+  .lu-faq__item summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none;
+    font-family: var(--fd); font-weight: var(--fdw); font-size: 1.35rem; line-height: 1.3; color: var(--plum);
+  }
+  .lu:lang(ar) .lu-faq__item summary { font-size: 1.12rem; line-height: 1.6; }
+  .lu-faq__item summary::-webkit-details-marker { display: none; }
+  .lu-faq__x { position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); transition: transform 0.3s ease, background-color 0.3s ease; }
+  .lu-faq__x::before, .lu-faq__x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -0.75px 0 0 -6px; background: var(--plum); }
+  .lu-faq__x::after { transform: rotate(90deg); transition: transform 0.3s ease; }
+  .lu-faq__item[open] .lu-faq__x { background: var(--blush-2); }
+  .lu-faq__item[open] .lu-faq__x::after { transform: rotate(0); }
+  .lu-faq__item p { padding-bottom: 20px; max-width: 62ch; color: var(--mute); }
+  @media (max-width: 860px) { .lu-faq { grid-template-columns: 1fr; } }
+
+  /* visit */
+  .lu-visit { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 5vw, 72px); align-items: center; padding-bottom: clamp(64px, 9vw, 120px); }
+  .lu-visit__map { overflow: hidden; border-radius: 30px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .lu-map { width: 100%; height: auto; }
+  .lu-map-route { animation: lu-dash 2.4s linear infinite; }
+  @keyframes lu-dash { to { stroke-dashoffset: -20; } }
+  .lu-visit__addr { display: grid; gap: 12px; margin-top: 22px; font-style: normal; }
+  .lu-visit__addr > span { display: flex; gap: 10px; align-items: flex-start; }
+  .lu-visit__addr .lu-ico { margin-top: 3px; color: var(--champ-ink); }
+  .lu-hours { display: grid; gap: 6px; margin-top: 20px; padding: 16px 20px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); max-width: 380px; }
+  .lu-hours div { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; }
+  .lu-hours dt { color: var(--mute); }
+  .lu-hours dd { color: var(--plum); font-weight: 500; }
+  .lu-visit__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  @media (max-width: 860px) { .lu-visit { grid-template-columns: 1fr; } }
+
+  /* ================= SERVICES ================= */
+  .lu-filterbar { position: sticky; top: var(--head-h); z-index: 20; padding-block: 10px; background: rgba(251, 246, 241, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-block: 1px solid var(--line); }
+  .lu-menu-list { display: grid; gap: clamp(40px, 6vw, 72px); padding-block: clamp(36px, 5vw, 64px) clamp(56px, 8vw, 100px); }
+  .lu-cat { display: grid; grid-template-columns: minmax(0, 0.34fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 60px); scroll-margin-top: calc(var(--head-h) + 80px); }
+  .lu-cat__head { position: sticky; top: calc(var(--head-h) + 84px); align-self: start; }
+  .lu-cat__t { font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(2rem, 3.6vw, 2.8rem); line-height: 1.05; color: var(--plum); font-style: italic; }
+  .lu:lang(ar) .lu-cat__t { font-style: normal; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1.4; }
+  .lu-cat__head p { margin-top: 10px; color: var(--mute); font-size: 15px; max-width: 30ch; }
+  .lu-svcs { display: grid; }
+  .lu-svc { display: flex; justify-content: space-between; gap: 18px 28px; padding-block: 22px; border-bottom: 1px solid var(--line); transition: background-color 0.3s ease; }
+  .lu-svc:first-child { border-top: 1px solid var(--line); }
+  .lu-svc.is-in { background: linear-gradient(90deg, rgba(248, 230, 225, 0.7), transparent 70%); }
+  [dir='rtl'] .lu-svc.is-in { background: linear-gradient(270deg, rgba(248, 230, 225, 0.7), transparent 70%); }
+  .lu-svc__main { min-width: 0; padding-inline-start: 4px; }
+  .lu-svc__name { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--fd); font-weight: 600; font-size: 1.5rem; line-height: 1.2; color: var(--plum); }
+  .lu:lang(ar) .lu-svc__name { font-size: 1.2rem; line-height: 1.5; }
+  .lu-tag { padding: 3px 10px; border-radius: 99px; background: var(--blush-2); font-family: var(--fb); font-size: 11.5px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--plum-2); }
+  .lu-svc__desc { margin-top: 4px; color: var(--mute); font-size: 15px; max-width: 52ch; }
+  .lu-svc__side { flex: none; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 12px; text-align: end; }
+  .lu-svc__price { display: grid; justify-items: end; gap: 2px; }
+  .lu-svc__price strong { font-family: var(--fd); font-size: 1.6rem; font-weight: 600; line-height: 1; color: var(--plum); }
+  .lu-svc__fromlbl { font-size: 12px; color: var(--mute); }
+  .lu-len { display: inline-flex; margin-top: 12px; padding: 3px; border-radius: 999px; background: var(--pearl-2); border: 1px solid var(--line); }
+  .lu-len__b { min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; color: var(--mute); transition: background-color 0.2s ease, color 0.2s ease; }
+  .lu-len__b:hover { color: var(--plum); }
+  .lu-len__b[aria-pressed='true'] { background: var(--white); color: var(--plum); font-weight: 500; box-shadow: 0 2px 8px -3px rgba(74, 31, 61, 0.35); }
+  .lu-len--sm { margin-top: 8px; }
+  .lu-len--sm .lu-len__b { min-height: 32px; padding: 0 11px; font-size: 13px; }
+  @media (max-width: 860px) {
+    .lu-cat { grid-template-columns: 1fr; }
+    .lu-cat__head { position: static; }
+  }
+  @media (max-width: 560px) {
+    .lu-svc { flex-direction: column; }
+    .lu-svc__side { flex-direction: row; align-items: center; text-align: start; }
+    .lu-svc__price { justify-items: start; }
+  }
+
+  /* ================= BRIDAL ================= */
+  .lu-bridal { position: relative; padding-block: clamp(64px, 9vw, 120px); background: linear-gradient(180deg, var(--pearl), #f6ebe4 20%, #f3e5dc 80%, var(--pearl)); scroll-margin-top: var(--head-h); }
+  .lu-bridal::before { content: ''; position: absolute; top: clamp(30px, 5vw, 60px); left: 50%; width: min(560px, 80vw); height: 280px; transform: translateX(-50%); border-radius: 999px 999px 0 0; border: 1px solid rgba(214, 180, 126, 0.5); border-bottom: 0; pointer-events: none; }
+  .lu-pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); align-items: stretch; }
+  .lu-pkg { display: flex; flex-direction: column; padding: 56px 28px 28px; border-radius: 999px 999px 26px 26px; background: var(--white); border: 1px solid var(--line); text-align: center; }
+  .lu-pkg--hot { background: var(--plum); color: var(--pearl); border-color: var(--plum); box-shadow: var(--shadow); }
+  .lu-pkg__tag { justify-self: center; margin-inline: auto; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(214, 180, 126, 0.6); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu-pkg--hot .lu-pkg__tag { color: var(--champ); }
+  .lu:lang(ar) .lu-pkg__tag { font-size: 13px; }
+  .lu-pkg__name { margin-top: 14px; font-family: var(--fd); font-weight: var(--fdw); font-size: 2.2rem; line-height: 1.1; font-style: italic; color: inherit; }
+  .lu:lang(ar) .lu-pkg__name { font-style: normal; font-size: 1.8rem; line-height: 1.5; }
+  .lu-pkg:not(.lu-pkg--hot) .lu-pkg__name { color: var(--plum); }
+  .lu-pkg__price { margin-top: 8px; display: flex; align-items: baseline; justify-content: center; gap: 6px; }
+  .lu-pkg__price strong { font-family: var(--fd); font-size: 3rem; font-weight: 600; line-height: 1; }
+  .lu-pkg__price small, .lu-pkg__price span { font-size: 14px; opacity: 0.75; }
+  .lu-pkg__items { display: grid; gap: 10px; margin-block: 22px 26px; text-align: start; flex: 1; align-content: start; }
+  .lu-pkg__items li { display: flex; gap: 10px; font-size: 15px; }
+  .lu-pkg__items .lu-ico { margin-top: 4px; color: var(--champ); }
+  @media (max-width: 900px) { .lu-pkgs { grid-template-columns: 1fr; max-width: 480px; margin-inline: auto; } }
+
+  .lu-bform-wrap { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 64px); margin-top: clamp(48px, 7vw, 90px); align-items: start; }
+  .lu-bform__intro p { margin-top: 10px; color: var(--mute); }
+  .lu-bform__art { width: min(260px, 70%); margin-bottom: 22px; overflow: hidden; border-radius: var(--arch); box-shadow: var(--shadow); }
+  .lu-bform__art .lu-look { width: 100%; height: auto; }
+  @media (max-width: 860px) { .lu-bform-wrap { grid-template-columns: 1fr; } .lu-bform__art { display: none; } }
+
+  /* ================= FORMS ================= */
+  .lu-form { display: grid; gap: 18px; padding: clamp(22px, 3.4vw, 36px); border-radius: 28px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .lu-row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 600px) { .lu-row2 { grid-template-columns: 1fr; } }
+  .lu-field { display: grid; gap: 7px; min-width: 0; }
+  .lu-field > label, .lu-label, .lu-fieldset > legend { font-size: 14px; font-weight: 500; color: var(--plum); }
+  .lu:lang(ar) .lu-field > label, .lu:lang(ar) .lu-label, .lu:lang(ar) .lu-fieldset > legend { font-weight: 700; }
+  .lu-fieldset > legend { margin-bottom: 8px; }
+  .lu-field input:not([type='radio']):not([type='checkbox']), .lu-field textarea, .lu-field select {
+    width: 100%; min-height: 50px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: var(--pearl);
+    font: inherit; font-size: 16px; color: var(--ink); transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .lu-field textarea { resize: vertical; min-height: 96px; }
+  .lu-field select { appearance: none; padding-inline-end: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%234a1f3d' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; }
+  [dir='rtl'] .lu-field select { background-position: left 16px center; }
+  .lu-field input::placeholder, .lu-field textarea::placeholder { color: #a18e99; }
+  .lu-field input:focus, .lu-field textarea:focus, .lu-field select:focus { outline: none; border-color: var(--plum); background: var(--white); box-shadow: 0 0 0 4px rgba(239, 207, 200, 0.6); }
+  .lu-field [aria-invalid='true'] { border-color: #a3264a !important; }
+  [dir='rtl'] .lu-field input[dir='ltr'] { text-align: end; }
+  .lu-hint { font-size: 13px; color: var(--mute); }
+  .lu-hint--end { text-align: end; }
+  .lu-err { font-size: 13.5px; color: #a3264a; font-weight: 500; }
+  .lu-formsum { padding: 12px 16px; border-radius: 14px; background: #fbe9ec; color: #8a1f3f; font-size: 14.5px; }
+  .lu-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lu-check { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+  .lu-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .lu-check span { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--pearl); font-size: 14.5px; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+  .lu-check span::before { content: ''; flex: none; width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line-2); background: var(--white) center / 11px no-repeat; transition: background-color 0.2s ease; }
+  .lu-check--radio span::before { border-radius: 50%; }
+  .lu-check input:checked + span { background: var(--blush-2); border-color: var(--plum); color: var(--plum); }
+  .lu-check input:checked + span::before { background-color: var(--plum); border-color: var(--plum); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fbf6f1' stroke-width='2'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E"); }
+  .lu-check input:focus-visible + span { outline: 2px solid var(--plum); outline-offset: 3px; }
+  .lu-check--solo span { border: 0; background: none; padding: 0; }
+  .lu-check--solo input:checked + span { background: none; }
+  .lu-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .lu-stepper__b { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--plum); background: var(--pearl); }
+  .lu-stepper__b:hover:not(:disabled) { border-color: var(--plum); }
+  .lu-stepper__b:disabled { opacity: 0.4; cursor: not-allowed; }
+  .lu-stepper__v { min-width: 2ch; text-align: center; font-family: var(--fd); font-size: 1.8rem; font-weight: 600; color: var(--plum); }
+
+  /* ================= TEAM ================= */
+  .lu-team { display: grid; gap: clamp(48px, 7vw, 96px); padding-block: clamp(16px, 3vw, 32px) clamp(56px, 8vw, 100px); }
+  .lu-member { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+  .lu-member--alt .lu-member__art { order: 2; }
+  .lu-member__art { position: relative; width: min(100%, 420px); justify-self: center; }
+  .lu-member__art::before { content: ''; position: absolute; inset: -14px -14px 14px 14px; border-radius: 999px 999px 24px 24px; border: 1px solid rgba(214, 180, 126, 0.6); }
+  [dir='rtl'] .lu-member__art::before { inset: -14px 14px 14px -14px; }
+  .lu-portrait { position: relative; width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(74, 31, 61, 0.18)); }
+  .lu-member__years { font-size: 12.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-member__years { font-size: 14px; }
+  .lu-member__name { margin-top: 6px; font-family: var(--fd); font-weight: var(--fdw); font-style: italic; font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; color: var(--plum); }
+  .lu:lang(ar) .lu-member__name { font-style: normal; font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.3; }
+  .lu-member__role { margin-top: 8px; color: var(--plum-2); font-weight: 500; }
+  .lu-member__bio { margin-top: 16px; max-width: 56ch; color: var(--mute); }
+  .lu-member__facts { display: grid; gap: 14px; margin-block: 22px 26px; padding-block: 18px; border-block: 1px solid var(--line); }
+  .lu-member__facts > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: baseline; }
+  .lu-member__facts dt { font-size: 13px; color: var(--mute); }
+  .lu-member__facts dd { font-size: 15px; }
+  .lu-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lu-tags li { padding: 4px 12px; border-radius: 99px; background: var(--blush-2); color: var(--plum); font-size: 13.5px; }
+  @media (max-width: 800px) {
+    .lu-member { grid-template-columns: 1fr; }
+    .lu-member--alt .lu-member__art { order: 0; }
+    .lu-member__art { width: min(78%, 340px); }
+    .lu-member__facts > div { grid-template-columns: 1fr; gap: 4px; }
+  }
+  .lu-standards { padding-bottom: clamp(64px, 9vw, 120px); }
+  .lu-standards ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); margin-top: 32px; }
+  .lu-standards li { padding: 28px; border-radius: var(--r); background: var(--white); border: 1px solid var(--line); }
+  .lu-standards__i { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.6); color: var(--plum); }
+  .lu-standards h3 { margin-top: 16px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.5rem; color: var(--plum); line-height: 1.2; }
+  .lu:lang(ar) .lu-standards h3 { font-size: 1.25rem; line-height: 1.5; }
+  .lu-standards p { margin-top: 8px; color: var(--mute); font-size: 15px; }
+  @media (max-width: 860px) { .lu-standards ul { grid-template-columns: 1fr; } }
+
+  /* ================= GIFT ================= */
+  .lu-gift { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(24px, 4vw, 64px); align-items: start; padding-bottom: clamp(64px, 9vw, 120px); }
+  .lu-gform { gap: 30px; }
+  .lu-gstep { display: grid; gap: 14px; }
+  .lu-gstep + .lu-gstep { padding-top: 26px; border-top: 1px solid var(--line); }
+  .lu-gstep__t { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.6rem; line-height: 1.2; color: var(--plum); }
+  .lu:lang(ar) .lu-gstep__t { font-size: 1.3rem; line-height: 1.5; }
+  .lu-gstep__t span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(214, 180, 126, 0.7); font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 15px; font-weight: 600; }
+  .lu-seg { display: inline-flex; justify-self: start; padding: 4px; border-radius: 999px; background: var(--pearl-2); border: 1px solid var(--line); }
+  .lu-seg__o { position: relative; cursor: pointer; }
+  .lu-seg__o input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .lu-seg__o span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 20px; border-radius: 999px; font-size: 14.5px; color: var(--mute); transition: background-color 0.2s ease, color 0.2s ease; }
+  .lu-seg__o input:checked + span { background: var(--plum); color: var(--pearl); }
+  .lu-seg__o input:focus-visible + span { outline: 2px solid var(--plum); outline-offset: 2px; }
+  .lu-gpanel { display: grid; gap: 12px; }
+  .lu-amts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .lu-amt { position: relative; cursor: pointer; }
+  .lu-amt input, .lu-gsvc input, .lu-design input, .lu-sty input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .lu-amt span { display: grid; place-items: center; min-height: 54px; padding: 6px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--pearl); font-weight: 500; font-size: 15px; text-align: center; line-height: 1.2; color: var(--plum); transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+  .lu-amt input:checked + span { background: var(--plum); border-color: var(--plum); color: var(--pearl); }
+  .lu-amt input:focus-visible + span, .lu-gsvc input:focus-visible + .lu-gsvc__box, .lu-design input:focus-visible + .lu-design__sw, .lu-sty input:focus-visible + .lu-sty__box { outline: 2px solid var(--plum); outline-offset: 3px; }
+  @media (max-width: 560px) { .lu-amts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .lu-gsvcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .lu-gsvc { cursor: pointer; }
+  .lu-gsvc__box { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 54px; padding: 10px 16px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--pearl); transition: border-color 0.2s ease, background-color 0.2s ease; }
+  .lu-gsvc__n { font-size: 14.5px; color: var(--plum); }
+  .lu-gsvc__p { font-size: 13.5px; color: var(--mute); white-space: nowrap; }
+  .lu-gsvc input:checked + .lu-gsvc__box { border-color: var(--plum); background: var(--blush-2); box-shadow: inset 0 0 0 1px var(--plum); }
+  @media (max-width: 520px) { .lu-gsvcs { grid-template-columns: 1fr; } }
+  .lu-designs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .lu-design { display: grid; gap: 8px; justify-items: center; cursor: pointer; text-align: center; }
+  .lu-design__sw { width: 100%; aspect-ratio: 4 / 5; border-radius: 999px 999px 14px 14px; border: 1px solid var(--line); transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .lu-design:hover .lu-design__sw { transform: translateY(-3px); }
+  .lu-design input:checked + .lu-design__sw { box-shadow: 0 0 0 2px var(--pearl), 0 0 0 4px var(--plum); }
+  .lu-design__n { font-size: 13.5px; color: var(--mute); }
+  .lu-design input:checked ~ .lu-design__n { color: var(--plum); font-weight: 500; }
+  .lu-gform__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  @media (max-width: 900px) { .lu-gift { grid-template-columns: 1fr; } .lu-gprev { order: -1; } }
+
+  .lu-gprev__stick { position: sticky; top: calc(var(--head-h) + 24px); display: grid; gap: 26px; perspective: 1000px; }
+  .lu-gcard, .lu-design__sw { --g-bg: var(--pearl-grad); --g-ink: var(--plum); --g-acc: #b8935a; background: var(--g-bg); color: var(--g-ink); }
+  .lu [data-design='blush'] { --g-bg: linear-gradient(150deg, #fbe7e2 0%, #efcfc8 55%, #e7b9b2 100%); --g-ink: #4a1f3d; --g-acc: #ffffff; }
+  .lu [data-design='plum'] { --g-bg: radial-gradient(120% 90% at 20% 0%, #7a3a5d 0%, #4a1f3d 45%, #2e1226 100%); --g-ink: #fbf6f1; --g-acc: #d6b47e; }
+  .lu [data-design='champagne'] { --g-bg: linear-gradient(145deg, #f6ead2 0%, #e2c693 45%, #d6b47e 70%, #f1e2c4 100%); --g-ink: #3a1b31; --g-acc: #fffaf0; }
+  .lu-gcard {
+    position: relative; display: flex; flex-direction: column; aspect-ratio: 4 / 5; padding: clamp(22px, 3vw, 32px); border-radius: 28px; overflow: hidden;
+    box-shadow: 0 40px 70px -40px rgba(74, 31, 61, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.35); transform-style: preserve-3d;
+  }
+  .lu-gcard::after { content: ''; position: absolute; inset: 0; background: var(--sheen); transform: translateX(-120%); animation: lu-shine 6s ease-in-out infinite 1.5s; pointer-events: none; }
+  @keyframes lu-shine { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  .lu-gcard__orn { position: absolute; inset-inline: 10%; top: 6%; width: 80%; height: auto; color: var(--g-acc); opacity: 0.85; pointer-events: none; }
+  .lu-gcard__top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+  .lu-gcard__brand { display: grid; font-family: 'Cormorant Garamond', 'El Messiri', serif; font-style: italic; font-size: 1.7rem; font-weight: 600; line-height: 1; }
+  .lu:lang(ar) .lu-gcard__brand { font-family: 'El Messiri', serif; font-style: normal; font-size: 1.5rem; }
+  .lu-gcard__brand small { margin-top: 4px; font-family: var(--fb); font-style: normal; font-size: 9.5px; font-weight: 500; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.8; }
+  .lu-gcard__kind { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid currentColor; opacity: 0.7; }
+  .lu-gcard__val { position: relative; margin-top: auto; padding-top: 30px; font-family: var(--fd); font-weight: 600; font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1; text-align: center; }
+  .lu-gcard__svc { position: relative; margin-top: 6px; text-align: center; font-size: 15px; font-weight: 500; opacity: 0.9; }
+  .lu-gcard__body { position: relative; display: grid; gap: 8px; margin-top: auto; padding-top: 22px; }
+  .lu-gcard__to, .lu-gcard__from { display: flex; gap: 8px; align-items: baseline; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .lu-gcard__to small, .lu-gcard__from small { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7; font-weight: 400; }
+  .lu-gcard__msg { font-family: var(--fd); font-style: italic; font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .lu:lang(ar) .lu-gcard__msg { font-style: normal; font-size: 1rem; line-height: 1.7; }
+  .lu-gcard__msg.is-ph { opacity: 0.55; }
+  .lu-gcard__foot { position: relative; display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 12px; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 25%, transparent); font-size: 11.5px; letter-spacing: 0.06em; opacity: 0.85; }
+  .lu-gcard--mini { aspect-ratio: 16 / 10; padding: 20px 22px; justify-content: space-between; }
+  .lu-gcard--mini .lu-gcard__val { padding: 0; margin: 0; font-size: 2rem; text-align: end; }
+  .lu-perks { display: grid; gap: 14px; }
+  .lu-perks li { display: flex; gap: 14px; align-items: flex-start; }
+  .lu-perks li > span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--white); border: 1px solid var(--line); color: var(--plum); }
+  .lu-perks strong { font-weight: 500; color: var(--plum); }
+  .lu-perks p { font-size: 14.5px; color: var(--mute); }
+  @media (max-width: 900px) { .lu-gprev__stick { position: static; } .lu-gcard:not(.lu-gcard--mini) { max-width: 380px; width: 100%; margin-inline: auto; } .lu-perks { display: none; } }
+
+  /* ================= BOOK ================= */
+  .lu-book { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: clamp(20px, 3vw, 44px); align-items: start; padding-bottom: clamp(64px, 9vw, 120px); }
+  .lu-book__main { display: grid; gap: 16px; min-width: 0; }
+  .lu-step { padding: clamp(20px, 3vw, 30px); border-radius: 26px; background: var(--white); border: 1px solid var(--line); transition: opacity 0.3s ease, border-color 0.3s ease; }
+  .lu-step.is-locked { background: transparent; border-style: dashed; }
+  .lu-step__head { display: flex; align-items: center; gap: 14px; }
+  .lu-step__n { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.7); font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 16px; color: var(--plum); transition: background-color 0.3s ease, color 0.3s ease; }
+  .lu-step.is-done .lu-step__n { background: var(--plum); color: var(--pearl); border-color: var(--plum); }
+  .lu-step__t { flex: 1; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.7rem; line-height: 1.15; color: var(--plum); }
+  .lu:lang(ar) .lu-step__t { font-size: 1.35rem; line-height: 1.5; }
+  .lu-step.is-locked .lu-step__t { color: var(--mute); }
+  .lu-step__ok { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blush-2); color: var(--plum); opacity: 0; transform: scale(0.6); transition: opacity 0.3s ease, transform 0.3s ease; }
+  .lu-step.is-done .lu-step__ok { opacity: 1; transform: none; }
+  .lu-step__lock { margin-top: 10px; padding-inline-start: 54px; color: var(--mute); font-size: 14.5px; }
+  .lu-step__body { margin-top: 20px; }
+  .lu-blist { display: grid; gap: 10px; }
+  .lu-bitem { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px 16px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--pearl); border: 1px solid var(--line); animation: lu-fade 0.35s ease; }
+  .lu-bitem__cat { font-size: 11.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-bitem__cat { font-size: 12px; }
+  .lu-bitem__name { font-family: var(--fd); font-weight: 600; font-size: 1.3rem; line-height: 1.2; color: var(--plum); }
+  .lu:lang(ar) .lu-bitem__name { font-size: 1.1rem; line-height: 1.5; }
+  .lu-bitem__side { display: grid; justify-items: end; text-align: end; }
+  .lu-bitem__side strong { font-weight: 500; color: var(--plum); }
+  .lu-bitem__rm { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-2); color: var(--plum); background: var(--white); transition: background-color 0.2s ease, color 0.2s ease; }
+  .lu-bitem__rm:hover { background: var(--plum); color: var(--pearl); }
+  @media (max-width: 520px) { .lu-bitem { grid-template-columns: minmax(0, 1fr) auto; } .lu-bitem__side { grid-row: 2; grid-column: 1; justify-items: start; text-align: start; display: flex; gap: 10px; align-items: baseline; } .lu-bitem__rm { grid-row: 1 / span 2; grid-column: 2; } }
+  .lu-bempty { display: grid; justify-items: start; gap: 4px; padding: 20px; border-radius: 18px; border: 1px dashed var(--line-2); color: var(--mute); }
+  .lu-quick { margin-top: 18px; display: grid; gap: 10px; }
+
+  .lu-stys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lu-sty { cursor: pointer; }
+  .lu-sty--any { grid-column: 1 / -1; }
+  .lu-sty__box { position: relative; display: flex; align-items: center; gap: 14px; height: 100%; padding: 12px 44px 12px 12px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--pearl); transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease; }
+  [dir='rtl'] .lu-sty__box { padding: 12px 12px 12px 44px; }
+  .lu-sty:hover .lu-sty__box { border-color: var(--plum); }
+  .lu-sty input:checked + .lu-sty__box { background: var(--blush-2); border-color: var(--plum); box-shadow: inset 0 0 0 1px var(--plum); }
+  .lu-sty input:disabled + .lu-sty__box { opacity: 0.55; cursor: not-allowed; border-style: dashed; }
+  .lu-sty.is-off:hover .lu-sty__box { border-color: var(--line-2); }
+  .lu-sty__art { flex: none; width: 58px; height: 72px; }
+  .lu-sty__art .lu-portrait { width: 100%; height: 100%; filter: none; }
+  .lu-sty__art--any { display: grid; place-items: center; border-radius: 999px 999px 10px 10px; background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.6); color: var(--champ-ink); }
+  .lu-sty__txt { display: grid; gap: 1px; min-width: 0; }
+  .lu-sty__name { font-family: var(--fd); font-weight: 600; font-size: 1.3rem; line-height: 1.2; color: var(--plum); }
+  .lu:lang(ar) .lu-sty__name { font-size: 1.1rem; line-height: 1.5; }
+  .lu-sty__role { font-size: 13px; color: var(--plum-2); }
+  .lu-sty__note { font-size: 13px; color: var(--mute); }
+  .lu-sty__tick { position: absolute; top: 12px; inset-inline-end: 12px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-2); color: transparent; background: var(--white); transition: background-color 0.2s ease, color 0.2s ease; }
+  .lu-sty input:checked + .lu-sty__box .lu-sty__tick { background: var(--plum); border-color: var(--plum); color: var(--pearl); }
+  @media (max-width: 640px) { .lu-stys { grid-template-columns: 1fr; } }
+
+  .lu-dates { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; margin-inline: -4px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--blush) transparent; }
+  .lu-date {
+    flex: none; display: grid; justify-items: center; gap: 0; width: 84px; padding: 12px 6px; border-radius: 999px 999px 18px 18px; scroll-snap-align: start;
+    border: 1px solid var(--line-2); background: var(--pearl); text-align: center; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .lu-date:hover { border-color: var(--plum); }
+  .lu-date__wk { font-size: 12.5px; color: var(--mute); }
+  .lu-date__dm { font-family: var(--fd); font-weight: 600; font-size: 1.2rem; line-height: 1.3; color: var(--plum); white-space: nowrap; }
+  .lu-date__n { font-size: 11.5px; color: var(--champ-ink); white-space: nowrap; }
+  .lu-date.is-off { opacity: 0.55; background: transparent; border-style: dashed; }
+  .lu-date[aria-pressed='true'] { background: var(--plum); border-color: var(--plum); opacity: 1; }
+  .lu-date[aria-pressed='true'] .lu-date__wk, .lu-date[aria-pressed='true'] .lu-date__dm, .lu-date[aria-pressed='true'] .lu-date__n { color: var(--pearl); }
+  .lu-times { display: grid; gap: 16px; margin-top: 16px; }
+  .lu-tgroup__h { font-size: 12.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champ-ink); }
+  .lu:lang(ar) .lu-tgroup__h { font-size: 13.5px; font-weight: 700; }
+  .lu-tgroup__row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .lu-time { min-height: 44px; min-width: 96px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--pearl); font-size: 14.5px; color: var(--plum); transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+  .lu-time:hover { border-color: var(--plum); }
+  .lu-time[aria-pressed='true'] { background: var(--plum); border-color: var(--plum); color: var(--pearl); }
+  .lu-tmsg { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--blush-2); color: var(--plum); font-size: 14.5px; }
+  .lu-ends:not(:empty) { display: inline-flex; margin-top: 16px; padding: 8px 14px; border-radius: 999px; background: var(--pearl-2); color: var(--plum); font-size: 14px; }
+
+  .lu-receipt { position: relative; scroll-margin-top: calc(var(--head-h) + 16px); }
+  .lu-receipt__stick { position: sticky; top: calc(var(--head-h) + 20px); }
+  .lu-receipt__card {
+    position: relative; display: grid; gap: 16px; padding: 28px 24px 24px; border-radius: 999px 999px 26px 26px; padding-top: 68px;
+    background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.55); box-shadow: var(--shadow);
+  }
+  .lu-receipt__card::before { content: ''; position: absolute; top: 22px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f3e6dc 60%, var(--champ)); }
+  .lu-receipt__t { text-align: center; font-family: var(--fd); font-weight: var(--fdw); font-style: italic; font-size: 1.7rem; color: var(--plum); line-height: 1.2; }
+  .lu:lang(ar) .lu-receipt__t { font-style: normal; font-size: 1.35rem; }
+  .lu-receipt__list { display: grid; gap: 10px; }
+  .lu-receipt__list li { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px dotted var(--line-2); font-size: 14.5px; animation: lu-fade 0.3s ease; }
+  .lu-receipt__n { display: grid; color: var(--plum); }
+  .lu-receipt__n small { font-size: 12.5px; color: var(--mute); }
+  .lu-receipt__p { white-space: nowrap; color: var(--plum); font-weight: 500; }
+  .lu-receipt__empty { text-align: center; color: var(--mute); font-size: 14.5px; font-style: italic; }
+  .lu-receipt__tot { display: grid; gap: 6px; }
+  .lu-receipt__tot div, .lu-receipt__meta div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .lu-receipt__tot dt { color: var(--mute); font-size: 14px; }
+  .lu-receipt__tot dd { color: var(--plum); font-weight: 500; }
+  .lu-receipt__grand dd { font-family: var(--fd); font-size: 2rem; font-weight: 600; line-height: 1; }
+  .lu-receipt__meta { display: grid; gap: 8px; padding-block: 14px; border-block: 1px solid var(--line); }
+  .lu-receipt__meta dt { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--mute); font-size: 13.5px; }
+  .lu-receipt__meta dd { text-align: end; font-size: 14px; color: var(--plum); }
+  .lu-receipt__dep { font-size: 13.5px; color: var(--mute); }
+  .lu-receipt__dep.is-dep { color: var(--plum-2); font-weight: 500; }
+  .lu-receipt__pol { display: flex; gap: 8px; font-size: 13px; color: var(--mute); }
+  .lu-receipt__pol .lu-ico { margin-top: 3px; color: var(--champ-ink); }
+  .lu-receipt .lu-btn--ghost { justify-self: center; }
+  @media (max-width: 1039px) {
+    .lu-book { grid-template-columns: 1fr; }
+    .lu-receipt__stick { position: static; }
+    .lu-receipt__card { max-width: 520px; margin-inline: auto; }
+  }
+
+  .lu-done { padding-bottom: clamp(64px, 9vw, 120px); }
+  .lu-done__card { display: grid; justify-items: center; gap: 4px; max-width: 640px; margin-inline: auto; padding: clamp(30px, 5vw, 56px); text-align: center; border-radius: 999px 999px 30px 30px; padding-top: clamp(60px, 8vw, 96px); background: var(--pearl-grad); border: 1px solid rgba(214, 180, 126, 0.55); box-shadow: var(--shadow); }
+  .lu-done__i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--plum); color: var(--pearl); }
+  .lu-done__pre { width: 100%; margin-top: 22px; padding: 18px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); text-align: start; white-space: pre-wrap; font: 14px/1.7 var(--fb); color: var(--ink); max-height: 360px; overflow: auto; }
+  .lu-done__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+  .lu-done__code { margin-top: 18px; font-family: var(--fd); font-size: 1.5rem; letter-spacing: 0.08em; color: var(--plum); }
+  .lu-revf { position: relative; margin-bottom: 8px; }
+  .lu-reviews .lu-revf .lu-chip { color: var(--pearl); background: transparent; border-color: rgba(214, 180, 126, 0.5); }
+  .lu-reviews .lu-revf .lu-chip[aria-pressed='true'] { background: var(--champ); color: var(--plum); border-color: var(--champ); }
+  .lu-revf__count { position: relative; margin: 0 0 18px; font-size: 14px; color: rgba(251, 246, 241, 0.72); }
+  .lu-revf__empty { position: relative; margin: 18px 0 0; text-align: center; color: rgba(251, 246, 241, 0.72); }
+  .lu-reviews__grid li[hidden] { display: none; }
+  @media print {
+    body * { visibility: hidden !important; }
+    .lu-gprev, .lu-gprev * { visibility: visible !important; }
+    .lu-gprev { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; }
+  }
+
+  /* floating bar + toast */
+  .lu-bar {
+    position: fixed; z-index: 60; bottom: 16px; inset-inline-end: 16px; display: flex; align-items: center; gap: 14px; max-width: min(460px, calc(100vw - 32px));
+    padding: 8px 8px 8px 22px; border-radius: 999px; background: rgba(46, 18, 38, 0.95); color: var(--pearl); box-shadow: 0 24px 50px -20px rgba(46, 18, 38, 0.7);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: lu-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [dir='rtl'] .lu-bar { padding: 8px 22px 8px 8px; }
+  .lu-bar__txt { display: grid; line-height: 1.3; font-size: 14px; min-width: 0; }
+  .lu-bar__txt strong { font-weight: 500; }
+  .lu-bar__txt span:not(.lu-sr) { color: rgba(251, 246, 241, 0.72); font-size: 13px; white-space: nowrap; }
+  .lu-bar .lu-btn { flex: none; }
+  @keyframes lu-rise { from { opacity: 0; transform: translateY(20px); } }
+  @media (max-width: 640px) {
+    .lu-bar { inset-inline: 12px; bottom: 62px; max-width: none; justify-content: space-between; }
+  }
+  .lu-toast {
+    position: fixed; z-index: 70; top: calc(var(--head-h) + 12px); left: 50%; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 999px;
+    background: var(--white); color: var(--plum); border: 1px solid rgba(214, 180, 126, 0.6); box-shadow: var(--shadow); font-size: 14.5px; text-align: center;
+    transform: translate(-50%, -16px); opacity: 0; pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .lu-toast:empty { display: none; }
+  .lu-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+  .lu.has-bar .lu-foot { padding-bottom: 96px; }
+
+  /* ================= FOOTER ================= */
+  .lu-foot { position: relative; overflow: clip; padding-top: clamp(56px, 8vw, 96px); background: var(--plum-3); color: rgba(251, 246, 241, 0.86); }
+  .lu-foot__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .lu-foot .lu-logo { color: var(--pearl); }
+  .lu-foot__brand p { margin-top: 14px; max-width: 34ch; font-size: 14.5px; color: rgba(251, 246, 241, 0.7); }
+  .lu-foot__h { margin-bottom: 14px; font-size: 12px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--champ); }
+  .lu:lang(ar) .lu-foot__h { font-size: 13.5px; font-weight: 700; }
+  .lu-hours--foot { margin: 0; padding: 0; background: none; border: 0; }
+  .lu-hours--foot div { font-size: 14px; flex-direction: column; gap: 0; }
+  .lu-hours--foot dt { color: rgba(251, 246, 241, 0.6); }
+  .lu-hours--foot dd { color: var(--pearl); }
+  .lu-foot__addr { display: grid; gap: 10px; font-style: normal; font-size: 14px; }
+  .lu-foot__addr > span { display: flex; align-items: center; gap: 8px; }
+  .lu-foot__links { display: grid; gap: 4px; }
+  .lu-foot__links a, .lu-foot__soc { display: inline-flex; min-height: 36px; align-items: center; font-size: 14.5px; color: rgba(251, 246, 241, 0.86); transition: color 0.2s ease; }
+  .lu-foot__links a:hover, .lu-foot__soc:hover { color: var(--champ); }
+  .lu-foot :focus-visible { outline-color: var(--champ); }
+  .lu-foot__mark { margin-top: clamp(30px, 5vw, 60px); font-family: 'Cormorant Garamond', 'El Messiri', serif; font-style: italic; font-weight: 500; font-size: clamp(5rem, 22vw, 18rem); line-height: 0.8; text-align: center; color: transparent; -webkit-text-stroke: 1px rgba(214, 180, 126, 0.35); user-select: none; }
+  .lu:lang(ar) .lu-foot__mark { font-family: 'El Messiri', serif; font-style: normal; line-height: 1.1; font-size: clamp(4rem, 18vw, 14rem); }
+  .lu-foot__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 22px 28px; margin-top: 10px; border-top: 1px solid rgba(214, 180, 126, 0.2); font-size: 13.5px; color: rgba(251, 246, 241, 0.6); }
+  .lu-foot__top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--pearl); }
+  .lu-foot__top .lu-ico { transform: rotate(-90deg); }
+  @media (max-width: 1000px) { .lu-foot__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lu-foot__brand { grid-column: 1 / -1; } }
+  @media (max-width: 420px) { .lu-foot__grid { grid-template-columns: 1fr; } }
+
+  /* ================= MOTION PREFERENCES ================= */
+  @media (prefers-reduced-motion: reduce) {
+    .lu *, .lu *::before, .lu *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+    .lu-gcard::after, .lu-btn::after { display: none; }
+  }
+</style>

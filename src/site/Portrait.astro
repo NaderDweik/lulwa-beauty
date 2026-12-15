@@ -1,0 +1,105 @@
+---
+// Abstract, faceless stylist portrait inside an arch: pearl-gradient ground, silhouette, signature hair shape.
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+import { stylists, type StylistId } from './content';
+interface Props { id: StylistId; uid: string; label: string; lang?: 'en' | 'ar'; }
+const { id, uid, label, lang = 'en' } = Astro.props;
+const photo = photosFor('lulwa-beauty')[`stylist-${id}`];
+const { bg, hair, accent, shape } = stylists[id].look;
+const SKIN = '#e2b9a8';
+const PLUM = '#4a1f3d';
+const PEARL = '#fbf6f1';
+const arch = 'M0 380V150A150 150 0 0 1 300 150V380Z';
+---
+{photo ? (
+  <div class="lu-portrait lu-portrait--ph ph-team"><Photo p={photo} lang={lang} decorative={!label} ar={300 / 380} width={320} sizes="(min-width: 900px) 30vw, 60vw" /></div>
+) : (
+<svg class="lu-portrait" viewBox="0 0 300 380" role="img" aria-label={label} preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <clipPath id={`${uid}-clip`}><path d={arch} /></clipPath>
+    <radialGradient id={`${uid}-glow`} cx="0.32" cy="0.22" r="0.9">
+      <stop offset="0" stop-color={PEARL} stop-opacity="0.95" />
+      <stop offset="0.45" stop-color={bg} stop-opacity="1" />
+      <stop offset="1" stop-color={bg} />
+    </radialGradient>
+    <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.5" />
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g clip-path={`url(#${uid}-clip)`}>
+    <rect width="300" height="380" fill={`url(#${uid}-glow)`} />
+    <path d="M30 380V170A120 120 0 0 1 270 170V380" fill="none" stroke={accent} stroke-width="1.5" opacity="0.7" />
+    <!-- botanical sprig -->
+    <g fill="none" stroke={PLUM} stroke-width="1.4" opacity="0.28" stroke-linecap="round">
+      <path d="M248 300c-8-40-6-80 10-120" />
+      <path d="M252 260c10-6 20-6 26 2M250 232c-12-4-20 0-24 8M254 206c10-8 20-8 24-2" />
+    </g>
+
+    {shape === 'wave' && (
+      <path d="M92 150c-6-56 26-90 60-90s66 30 60 92c-2 30 10 52 18 80 10 36-6 70-26 90H98c-22-22-34-54-22-92 8-26 18-50 16-80z" fill={hair} />
+    )}
+    {shape === 'curls' && (
+      <g fill={hair}>
+        <circle cx="150" cy="104" r="50" />
+        <circle cx="104" cy="122" r="28" /><circle cx="196" cy="122" r="28" />
+        <circle cx="96" cy="156" r="24" /><circle cx="204" cy="156" r="24" />
+        <circle cx="104" cy="188" r="20" /><circle cx="196" cy="188" r="20" />
+        <circle cx="122" cy="66" r="22" /><circle cx="178" cy="66" r="22" />
+      </g>
+    )}
+
+    <!-- shoulders -->
+    <path d="M40 380c4-66 40-104 92-114h36c52 10 88 48 92 114z" fill={shape === 'scarf' ? accent : PLUM} opacity={shape === 'scarf' ? 0.9 : 1} />
+    <path d="M118 268c10 22 22 32 32 32s22-10 32-32" fill="none" stroke={PEARL} stroke-width="2" opacity="0.35" />
+    <!-- neck + head -->
+    <path d="M132 200h36l4 74h-44z" fill={SKIN} />
+    <ellipse cx="150" cy="150" rx="42" ry="52" fill={SKIN} />
+    <ellipse cx="136" cy="132" rx="16" ry="24" fill={`url(#${uid}-sheen)`} />
+
+    {shape === 'wave' && (
+      <path d="M108 140c4-40 26-56 50-56 26 0 44 20 42 58-10-26-30-36-52-34-18 2-32 14-40 32z" fill={hair} />
+    )}
+    {shape === 'bob' && (
+      <g fill={hair}>
+        <path d="M98 150c-4-52 22-82 54-82s58 28 54 82c-2 26 4 40 8 52h-34c4-22 2-44-8-62-10 10-30 16-56 14-6 14-8 32-4 48H90c6-14 10-30 8-52z" />
+      </g>
+    )}
+    {shape === 'bun' && (
+      <g fill={hair}>
+        <circle cx="150" cy="78" r="26" />
+        <path d="M106 150c-4-44 18-66 44-66s50 22 44 66c-8-30-24-40-44-40s-36 10-44 40z" />
+        <circle cx="150" cy="78" r="26" fill="none" stroke={accent} stroke-width="2" opacity="0.5" />
+      </g>
+    )}
+    {shape === 'scarf' && (
+      <g>
+        <path d="M150 82c-44 0-66 34-64 76 2 34 8 58 4 86-2 18-14 30-30 40 26 6 60 4 90-6 30 10 64 12 90 6-16-10-28-22-30-40-4-28 2-52 4-86 2-42-20-76-64-76z" fill={hair} />
+        <path d="M150 98c-34 0-50 26-48 58 2 32 22 56 48 56s46-24 48-56c2-32-14-58-48-58z" fill={SKIN} />
+        <path d="M104 150c4-30 22-48 46-48s42 18 46 48" fill="none" stroke={PEARL} stroke-width="2" opacity="0.25" />
+        <circle cx="194" cy="200" r="5" fill={accent} />
+      </g>
+    )}
+    {shape === 'curls' && (
+      <g fill={hair}>
+        <circle cx="128" cy="98" r="20" /><circle cx="152" cy="92" r="22" /><circle cx="176" cy="100" r="18" />
+      </g>
+    )}
+
+    <!-- pearl earring / necklace -->
+    {shape !== 'scarf' && <circle cx="110" cy="176" r="5.5" fill={PEARL} stroke={accent} stroke-width="1.2" />}
+    <g fill={PEARL} stroke={accent} stroke-width="0.8">
+      <circle cx="122" cy="292" r="4" /><circle cx="133" cy="298" r="4" /><circle cx="144" cy="301" r="4" />
+      <circle cx="156" cy="301" r="4" /><circle cx="167" cy="298" r="4" /><circle cx="178" cy="292" r="4" />
+    </g>
+  </g>
+  <path d={arch} fill="none" stroke={PLUM} stroke-opacity="0.12" stroke-width="2" />
+</svg>
+)}
+<style is:global>
+  .lu-portrait--ph { aspect-ratio: 300 / 380; border-radius: 999px 999px 18px 18px; }
+  .ph-team { position: relative; overflow: hidden; isolation: isolate; }
+  .ph-team img { filter: grayscale(1) contrast(1.06) brightness(1.04); }
+  .ph-team::after { content: ''; position: absolute; inset: 0; background: #4a1f3d; mix-blend-mode: soft-light; opacity: 0.5; pointer-events: none; }
+</style>

@@ -1,0 +1,212 @@
+{
+  "hero": {
+    "id": "y2T5hT7pWx4",
+    "raw": "https://images.unsplash.com/photo-1544717304-a2db4a7b16ee",
+    "w": 4016,
+    "h": 6016,
+    "color": "#d9d9d9",
+    "blur": "LOO3nODNY6%~EgS~?bw]yYtSR5WC",
+    "alt": {
+      "en": "Woman with long, glossy hair in soft light",
+      "ar": "امرأة بشعر طويل لامع في إضاءة ناعمة"
+    },
+    "author": "Icons8 Team",
+    "authorUrl": "https://unsplash.com/@icons8",
+    "link": "https://unsplash.com/photos/woman-wearing-white-towel-y2T5hT7pWx4"
+  },
+  "look-balayage": {
+    "id": "W6cwaL7PMSw",
+    "raw": "https://images.unsplash.com/photo-1554519934-e32b1629d9ee",
+    "w": 3648,
+    "h": 5472,
+    "color": "#f3f3f3",
+    "blur": "L-KBK|t7x]t7~qj[t7fQbbWBWAWB",
+    "alt": {
+      "en": "Soft blonde balayage waves from behind",
+      "ar": "تدرجات بالاياج شقراء ناعمة من الخلف"
+    },
+    "author": "\"Jessie Dee\" Dabrowski www.jessiedee.net",
+    "authorUrl": "https://unsplash.com/@jessiedeexx",
+    "link": "https://unsplash.com/photos/person-wearing-black-top-W6cwaL7PMSw"
+  },
+  "look-glow": {
+    "id": "FN_uqEymfts",
+    "raw": "https://images.unsplash.com/photo-1702312686957-572286d28e11",
+    "w": 2752,
+    "h": 4128,
+    "color": "#a6a6a6",
+    "blur": "LII#GjDiEOS50gD$X9Rj%$tlv|kX",
+    "alt": {
+      "en": "Woman with radiant skin touching her cheek",
+      "ar": "امرأة ببشرة مشرقة تلمس خدّها"
+    },
+    "author": "PLANTADEA",
+    "authorUrl": "https://unsplash.com/@plantadea",
+    "link": "https://unsplash.com/photos/a-woman-in-a-towel-holding-a-jar-of-cream-in-front-of-her-face-FN_uqEymfts"
+  },
+  "look-nails": {
+    "id": "vtQHwU4F13s",
+    "raw": "https://images.unsplash.com/photo-1610992015762-45dca7fa3a85",
+    "w": 3376,
+    "h": 5387,
+    "color": "#d9d9c0",
+    "blur": "LUM%Aj00?bnhf4xtt7WWpbx[RQoz",
+    "alt": {
+      "en": "Hands with soft nude gel manicure",
+      "ar": "يدان بمانيكير جل بلون نيود ناعم"
+    },
+    "author": "Chelson Tamares",
+    "authorUrl": "https://unsplash.com/@jd_chon",
+    "link": "https://unsplash.com/photos/hand-with-light-pink-manicured-nails-vtQHwU4F13s"
+  },
+  "look-brows": {
+    "id": "POtlM7Oa0mE",
+    "raw": "https://images.unsplash.com/photo-1611451444023-7fe9d86fe1d0",
+    "w": 3780,
+    "h": 5039,
+    "color": "#d9d9d9",
+    "blur": "LMM%$axA.TIUDhWVtSWC*0ogZ#s:",
+    "alt": {
+      "en": "Close-up beauty portrait with defined brows and red lip",
+      "ar": "صورة جمالية قريبة بحواجب محددة وشفاه حمراء"
+    },
+    "author": "Evgeny Bauder",
+    "authorUrl": "https://unsplash.com/@evgeny19780103",
+    "link": "https://unsplash.com/photos/woman-in-white-crew-neck-shirt-POtlM7Oa0mE"
+  },
+  "look-bridal": {
+    "id": "oGQOxDRpZfg",
+    "raw": "https://images.unsplash.com/photo-1599029575302-290d8f461dc9",
+    "w": 3648,
+    "h": 5472,
+    "color": "#c0c0a6",
+    "blur": "LKMs[+R4%#S44T-;%MIVT0kDnNoM",
+    "alt": {
+      "en": "Smiling bride with soft makeup and veil",
+      "ar": "عروس مبتسمة بمكياج ناعم وطرحة"
+    },
+    "author": "Jonathan Borba",
+    "authorUrl": "https://unsplash.com/@jonathanborba",
+    "link": "https://unsplash.com/photos/woman-in-white-floral-lace-dress-oGQOxDRpZfg"
+  },
+  "look-bob": {
+    "id": "EMeWJb_RuoQ",
+    "raw": "https://images.unsplash.com/photo-1658322558683-2524c9b62d04",
+    "w": 4480,
+    "h": 6720,
+    "color": "#f3f3f3",
+    "blur": "LnKw;1IU_3n$_NWBaeof%hs:M{a|",
+    "alt": {
+      "en": "Glossy chestnut bob with sleek ends",
+      "ar": "بوب كستنائي لامع بأطراف ناعمة"
+    },
+    "author": "Dwi Agus Prasetiyo",
+    "authorUrl": "https://unsplash.com/@agusprasetyow",
+    "link": "https://unsplash.com/photos/a-person-looking-at-the-camera-EMeWJb_RuoQ"
+  },
+  "look-gloss": {
+    "id": "netaAK35IUc",
+    "raw": "https://images.unsplash.com/photo-1638064432604-8da1fc75de09",
+    "w": 3264,
+    "h": 4928,
+    "color": "#404040",
+    "blur": "LNFYcFRP_4Io~qofbwWAKPogaeRi",
+    "alt": {
+      "en": "Glossy caramel waves with shine",
+      "ar": "موجات كراميل لامعة بلمعة جميلة"
+    },
+    "author": "Ramón Benitez",
+    "authorUrl": "https://unsplash.com/@acareimon",
+    "link": "https://unsplash.com/photos/a-woman-with-long-hair-standing-in-a-kitchen-netaAK35IUc"
+  },
+  "look-updo": {
+    "id": "ZgdAGqdFDd0",
+    "raw": "https://images.unsplash.com/photo-1623428455512-264b33ca8cec",
+    "w": 3648,
+    "h": 5472,
+    "color": "#737373",
+    "blur": "LEIXN#q[?^Xm0eXn4.R6og%1E1xv",
+    "alt": {
+      "en": "Braided bridal updo with pearl hair pins",
+      "ar": "تسريحة عروس مجدولة بدبابيس لؤلؤ"
+    },
+    "author": "Mads Eneqvist",
+    "authorUrl": "https://unsplash.com/@madseneqvist",
+    "link": "https://unsplash.com/photos/a-woman-with-a-wedding-hair-comb-in-her-hair-ZgdAGqdFDd0"
+  },
+  "stylist-rania": {
+    "id": "HkJM5g8IG3U",
+    "raw": "https://images.unsplash.com/photo-1513635409-925147d66f0d",
+    "w": 3840,
+    "h": 5760,
+    "color": "#c0d9d9",
+    "blur": "L%He^8j[T0WC?wj[j[j[t7a|nNj[",
+    "alt": {
+      "en": "Portrait of a dark-haired woman",
+      "ar": "بورتريه لامرأة بشعر داكن"
+    },
+    "author": "Ethan Haddox",
+    "authorUrl": "https://unsplash.com/@ethanhaddox",
+    "link": "https://unsplash.com/photos/woman-face-HkJM5g8IG3U"
+  },
+  "stylist-hala": {
+    "id": "uvnApE6gmnM",
+    "raw": "https://images.unsplash.com/photo-1596215143922-eedeaba0d91c",
+    "w": 3712,
+    "h": 5568,
+    "color": "#0c2626",
+    "blur": "LY9k+-RQIoaKD4ozbbozyXV@s.WB",
+    "alt": {
+      "en": "Portrait of a woman with dark curls",
+      "ar": "بورتريه لامرأة بشعر مجعّد داكن"
+    },
+    "author": "Hamid Tajik",
+    "authorUrl": "https://unsplash.com/@hamidtajikph",
+    "link": "https://unsplash.com/photos/woman-in-white-shirt-taking-selfie-uvnApE6gmnM"
+  },
+  "stylist-noor": {
+    "id": "XDYlOQUrfD8",
+    "raw": "https://images.unsplash.com/photo-1519744434498-a0de604df9db",
+    "w": 5304,
+    "h": 7952,
+    "color": "#262626",
+    "blur": "LCBWPW01E2-p9GoM_3M{t,VsMekD",
+    "alt": {
+      "en": "Portrait of a woman with sunlit wavy hair",
+      "ar": "بورتريه لامرأة بشعر مموّج في ضوء الشمس"
+    },
+    "author": "Javier Reyes",
+    "authorUrl": "https://unsplash.com/@jr16_photography",
+    "link": "https://unsplash.com/photos/woman-wearing-white-shirt-XDYlOQUrfD8"
+  },
+  "stylist-maya": {
+    "id": "NTjSR3zYpsY",
+    "raw": "https://images.unsplash.com/photo-1517462964-21fdcec3f25b",
+    "w": 2640,
+    "h": 3960,
+    "color": "#262626",
+    "blur": "L97TtcV[0foyxuayM|kC0ykC^jaf",
+    "alt": {
+      "en": "Portrait of a woman with dark hair",
+      "ar": "بورتريه لامرأة بشعر داكن"
+    },
+    "author": "Ethan Haddox",
+    "authorUrl": "https://unsplash.com/@ethanhaddox",
+    "link": "https://unsplash.com/photos/portrait-photograph-of-woman-in-gray-and-brown-coat-NTjSR3zYpsY"
+  },
+  "stylist-lina": {
+    "id": "zbNl9wvjMcU",
+    "raw": "https://images.unsplash.com/photo-1634510979979-4be6881d31bb",
+    "w": 4261,
+    "h": 6391,
+    "color": "#262626",
+    "blur": "L65XrrRk0M%2^*R*9axtRkj[oKWV",
+    "alt": {
+      "en": "Moody portrait of a woman with long dark hair",
+      "ar": "بورتريه داكن لامرأة بشعر طويل داكن"
+    },
+    "author": "Vladimir Fedotov",
+    "authorUrl": "https://unsplash.com/@fedotov_vs",
+    "link": "https://unsplash.com/photos/a-woman-with-long-hair-and-a-black-shirt-zbNl9wvjMcU"
+  }
+}

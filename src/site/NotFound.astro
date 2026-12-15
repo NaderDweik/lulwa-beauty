@@ -1,0 +1,25 @@
+---
+import { content, type Lang } from './content';
+import Icon from './Icon.astro';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const M = content[lang].missing;
+---
+
+<section class="lu-view lu-missing" data-view="missing" aria-labelledby="lu-h-missing" hidden>
+  <div class="lu-wrap lu-missing__card">
+    <p class="lu-kicker">{M.kicker}</p>
+    <h1 class="lu-h2" id="lu-h-missing" tabindex="-1">{M.title}</h1>
+    <p class="lu-lede">{M.body}</p>
+    <div class="lu-done__btns">
+      <a class="lu-btn lu-btn--plum" href="#/">{M.home}<Icon name="arrow" size={18} /></a>
+      <a class="lu-btn lu-btn--line" href="#/services">{M.services}</a>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .lu-missing { padding-block: clamp(90px, 14vw, 170px); text-align: center; }
+  .lu-missing__card { display: grid; justify-items: center; gap: 14px; max-width: 620px; }
+</style>
