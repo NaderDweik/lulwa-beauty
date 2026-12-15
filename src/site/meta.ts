@@ -30,6 +30,7 @@ export const meta: DemoMeta = {
       'Bridal package comparison with a countdown plan to the wedding day',
       'Aftercare routine per service with day-by-day reminders',
       'Look board: save looks with notes for your stylist, and print it',
+      'Patch-test check: warns when colour or lashes need one first',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -43,6 +44,7 @@ export const meta: DemoMeta = {
       'مقارنة باقات العروس مع خطة عدّ تنازلي حتى يوم العرس',
       'روتين عناية بعد كل خدمة مع تذكيرات يوماً بيوم',
       'لوحة إطلالات: احفظي الإطلالات مع ملاحظات للمصففة، واطبعيها',
+      'فحص اختبار الحساسية: ينبّه إلى الاختبار قبل الصبغة أو الرموش',
     ],
   },
   views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board'],
