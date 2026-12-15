@@ -9,4 +9,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/pearls', en: 'Pearl rewards', ar: 'مكافآت اللؤلؤ' },
   { hash: '#/year', en: 'Year in beauty', ar: 'سنتكِ في الجمال' },
   { hash: '#/sessions', en: 'Salon classes', ar: 'دروس الصالون' },
+  { hash: '#/manage', en: 'My session booking', ar: 'حجز الجلسة' },
 ];
