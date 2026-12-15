@@ -1,4 +1,5 @@
 ---
+import ManageBooking from '../features/manage-booking/Manage.astro';
 import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import ProductShelf from '../features/product-shelf/ProductShelf.astro';
@@ -939,6 +940,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     <PearlRewards lang={lang} />
     <YearInBeauty lang={lang} />
     <Sessions lang={lang} />
+    <ManageBooking lang={lang} />
   </main>
 
   <!-- floating basket bar -->
