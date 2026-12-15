@@ -211,7 +211,7 @@ const finishes = ['full', 'balayage'] as const;
   .lu .ss__head { margin-bottom: clamp(24px, 3vw, 36px); }
   .lu .ss__stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
   .lu .ss__panels { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.8fr); gap: 14px; }
-  .lu .ss__panel { margin: 0; border-radius: var(--r); background: var(--pearl-2); border: 1px solid var(--line); overflow: hidden; }
+  .lu .ss__panel { margin: 0; border-radius: var(--r); background: var(--surface-3); border: 1px solid var(--line); overflow: hidden; }
   .lu .ss__art { display: block; width: 100%; height: auto; }
   .lu .ss-bg { fill: var(--blush-2); }
   .lu .ss-skin { fill: #f1cdbd; }
@@ -229,16 +229,16 @@ const finishes = ['full', 'balayage'] as const;
   .lu .ss__chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .lu .ss__chip { position: relative; display: inline-flex; cursor: pointer; }
   .lu .ss__chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .lu .ss__chip span { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--pearl); font-size: 14.5px; transition: background-color 0.2s ease, border-color 0.2s ease; }
-  .lu .ss__chip input:checked + span { border-color: var(--plum); background: var(--blush-2); box-shadow: inset 0 0 0 1px var(--plum); color: var(--plum); }
-  .lu .ss__chip input:focus-visible + span { outline: 2px solid var(--plum); outline-offset: 3px; }
+  .lu .ss__chip span { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 15px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); font-size: 14.5px; transition: background-color 0.2s ease, border-color 0.2s ease; }
+  .lu .ss__chip input:checked + span { border-color: var(--plum); background: var(--blush-2); box-shadow: inset 0 0 0 1px var(--plum); color: var(--accent); }
+  .lu .ss__chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
   .lu .ss__dot { width: 18px; height: 18px; flex: none; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(74, 31, 61, 0.25); }
   .lu .ss__with { margin-top: 12px; }
   .lu .ss__out { margin-top: clamp(24px, 3vw, 36px); }
-  .lu .ss__card { display: grid; gap: 10px; max-width: 640px; padding: clamp(20px, 3vw, 30px); border-radius: var(--r); background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-sm); justify-items: start; }
-  .lu .ss__sum { font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(1.35rem, 2.2vw, 1.7rem); line-height: 1.2; color: var(--plum); }
-  .lu .ss__who { color: var(--ink); }
-  .lu .ss__warn { padding: 12px 16px; border-radius: 14px; background: var(--blush-2); color: var(--ink); }
+  .lu .ss__card { display: grid; gap: 10px; max-width: 640px; padding: clamp(20px, 3vw, 30px); border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); box-shadow: var(--shadow-sm); justify-items: start; }
+  .lu .ss__sum { font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(1.35rem, 2.2vw, 1.7rem); line-height: 1.2; color: var(--accent); }
+  .lu .ss__who { color: var(--text); }
+  .lu .ss__warn { padding: 12px 16px; border-radius: 14px; background: var(--blush-2); color: var(--text); }
   .lu .ss__note { margin-top: 18px; font-size: 13px; font-style: italic; color: var(--mute); }
   @media (max-width: 860px) { .lu .ss__stage { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,0 +1,70 @@
+---
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const opts = ['system', 'light', 'evening'] as const;
+---
+
+<fieldset class="ev" data-ev>
+  <legend class="ev__legend">{s.legend}</legend>
+  <div class="ev__opts">
+    {opts.map((o) => (
+      <label class="ev__opt">
+        <input type="radio" name="lu-theme" value={o} checked={o === 'system'} />
+        <span>{s[o]}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<script>
+  import { parsePref, resolveTheme, THEME_KEY, type ThemePref } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-lu]');
+  const box = document.querySelector<HTMLElement>('[data-ev]');
+  if (root && box) {
+    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const read = (): ThemePref => {
+      try {
+        return parsePref(window.localStorage.getItem(THEME_KEY));
+      } catch {
+        return 'system';
+      }
+    };
+    const apply = (pref: ThemePref) => {
+      root.dataset.theme = resolveTheme(pref, dark.matches);
+      box.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+        i.checked = i.value === pref;
+      });
+    };
+    box.querySelectorAll<HTMLInputElement>('input').forEach((input) => {
+      input.addEventListener('change', () => {
+        const pref = parsePref(input.value);
+        try {
+          window.localStorage.setItem(THEME_KEY, pref);
+        } catch {
+          /* storage unavailable: the choice lasts for this visit only */
+        }
+        apply(pref);
+      });
+    });
+    const current = read();
+    apply(current);
+    dark.addEventListener('change', () => {
+      if (read() === 'system') apply('system');
+    });
+  }
+</script>
+
+<style is:global>
+  .lu .ev { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .lu .ev__legend { font-size: 13px; letter-spacing: 0.08em; color: rgba(251, 246, 241, 0.7); margin-inline-end: 4px; }
+  .lu .ev__opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lu .ev__opt { position: relative; display: inline-flex; cursor: pointer; }
+  .lu .ev__opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .lu .ev__opt span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(214, 180, 126, 0.45); font-size: 13.5px; color: var(--pearl); transition: background-color 0.2s ease, border-color 0.2s ease; }
+  .lu .ev__opt input:checked + span { background: var(--champ); border-color: var(--champ); color: var(--plum-3); font-weight: 600; }
+  .lu .ev__opt input:focus-visible + span { outline: 2px solid var(--champ); outline-offset: 3px; }
+</style>
