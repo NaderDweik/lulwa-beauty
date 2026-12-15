@@ -43,6 +43,8 @@ import ComparePackages from '../features/compare-packages/ComparePackages.astro'
 import ThemeToggle from '../features/evening-theme/ThemeToggle.astro';
 import CareRoutine from '../features/care-routine/CareRoutine.astro';
 import LookBoard from '../features/look-board/LookBoard.astro';
+import PatchTest from '../features/patch-test/PatchTest.astro';
+import { strings as patch } from '../features/patch-test/strings';
 import { strings as board } from '../features/look-board/strings';
 import { strings as care } from '../features/care-routine/strings';
 import { strings as studio } from '../features/shade-studio/strings';
@@ -390,6 +392,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       <HairQuiz lang={lang} />
 
       <ShadeStudio lang={lang} />
+
+      <PatchTest lang={lang} />
 
       <div class="lu-filterbar" data-lu-filterbar>
         <div class="lu-wrap">
@@ -964,6 +968,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
             <li><a href="#/services?s=studio">{studio[lang].footer}</a></li>
             <li><a href="#/care">{care[lang].footer}</a></li>
             <li><a href="#/board">{board[lang].footer}</a></li>
+            <li><a href="#/services?s=patch">{patch[lang].footer}</a></li>
           </ul>
         </div>
         <div>
@@ -2066,7 +2071,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       currentView = r.view;
       views.forEach((v) => (v.hidden = v.dataset.view !== r.view));
       const bridal = r.view === 'services' && r.params.get('s') === 'bridal';
-      const jumpTo: Record<string, string> = { quiz: '#lu-quiz', studio: '#lu-studio', bridal: '#lu-bridal' };
+      const jumpTo: Record<string, string> = { quiz: '#lu-quiz', studio: '#lu-studio', patch: '#lu-patch', bridal: '#lu-bridal' };
       const sKey = r.params.get('s') ?? '';
       const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : null;
       const navId = bridal ? 'bridal' : r.view;
