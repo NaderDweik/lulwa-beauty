@@ -36,6 +36,7 @@ export const meta: DemoMeta = {
       'Quick search (Ctrl/Cmd+K): services, stylists and looks, Arabic-friendly',
       'Refresh planner: roots, gel and brows due dates from your last visit',
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
+      'Installable app that opens without a connection',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -55,12 +56,13 @@ export const meta: DemoMeta = {
       'بحث سريع (Ctrl/Cmd+K): خدمات ومصففات وإطلالات، يتجاهل التشكيل والهمزات',
       'مخطط التجديد: مواعيد الجذور والأظافر الجل والحواجب من آخر زيارة',
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
+      'تطبيق قابل للتثبيت يفتح دون إنترنت',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
