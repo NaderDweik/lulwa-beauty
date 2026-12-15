@@ -29,6 +29,7 @@ export const meta: DemoMeta = {
       'Shade studio: try hair and nail colours on an illustrated look',
       'Bridal package comparison with a countdown plan to the wedding day',
       'Aftercare routine per service with day-by-day reminders',
+      'Look board: save looks with notes for your stylist, and print it',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -41,12 +42,13 @@ export const meta: DemoMeta = {
       'استوديو الألوان: جرّبي صبغة الشعر والأظافر على إطلالة مرسومة',
       'مقارنة باقات العروس مع خطة عدّ تنازلي حتى يوم العرس',
       'روتين عناية بعد كل خدمة مع تذكيرات يوماً بيوم',
+      'لوحة إطلالات: احفظي الإطلالات مع ملاحظات للمصففة، واطبعيها',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },

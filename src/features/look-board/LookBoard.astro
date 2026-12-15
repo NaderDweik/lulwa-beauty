@@ -1,0 +1,238 @@
+---
+import Look from '../../site/Look.astro';
+import { content } from '../../site/content';
+import { LOOK_KINDS } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const H = content[lang].home;
+---
+
+<section class="lu-view lb" data-view="board" aria-labelledby="lu-h-board" data-board data-lang={lang} hidden>
+  <header class="lu-wrap lu-phead">
+    <p class="lu-kicker">{s.kicker}</p>
+    <h1 class="lu-ptitle" id="lu-h-board" tabindex="-1">{s.title}</h1>
+    <p class="lu-lede">{s.lead}</p>
+  </header>
+
+  <div class="lu-wrap lb__body lb-print">
+    <p class="lb__empty" data-board-empty hidden>
+      {s.empty} <a class="lu-link" href="#/">{s.back}</a>
+    </p>
+    <ul class="lb__list" data-board-list></ul>
+    <div class="lb__actions" data-board-actions hidden>
+      <button type="button" class="lu-btn lu-btn--plum" data-board-print>{s.print}</button>
+      <button type="button" class="lu-btn lu-btn--line" data-board-clear>{s.clear}</button>
+    </div>
+    <p class="lu-sr" aria-live="polite" data-board-live></p>
+  </div>
+
+  <div hidden data-board-templates>
+    {LOOK_KINDS.map((kind) => (
+      <template data-board-tpl={kind}>
+        <Look kind={kind} uid={`lu-bd-${kind}`} label={H.looks[kind]} lang={lang} />
+      </template>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { content } from '../../site/content';
+  import { strings } from './strings';
+  import { BOARD_KEY_NAME, NOTE_MAX, bookHref, cleanNote, parseBoard, setNote, toggleLook, type BoardItem } from './logic';
+  import type { LookKind } from '../../site/content';
+
+  const lang = document.querySelector<HTMLElement>('[data-lu]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const t = content[lang];
+  const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+  let board: BoardItem[] = [];
+  try {
+    board = parseBoard(JSON.parse(window.localStorage.getItem(BOARD_KEY_NAME) ?? 'null'));
+  } catch {
+    board = [];
+  }
+  const persist = () => {
+    try {
+      window.localStorage.setItem(BOARD_KEY_NAME, JSON.stringify(board));
+    } catch {
+      /* storage unavailable: the board lasts for this visit */
+    }
+  };
+  const isOn = (kind: LookKind) => board.some((i) => i.kind === kind);
+  const say = (msg: string) => {
+    document.querySelectorAll<HTMLElement>('[data-board-live]').forEach((el) => {
+      el.textContent = '';
+      window.setTimeout(() => (el.textContent = msg), 40);
+    });
+  };
+
+  /* ---------- gallery: save buttons and the link to the board ---------- */
+  const refreshGallery = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-board-save]').forEach((b) => {
+      const kind = b.dataset.boardSave as LookKind;
+      const on = isOn(kind);
+      b.setAttribute('aria-pressed', String(on));
+      const label = b.querySelector('[data-board-save-t]');
+      if (label) label.textContent = on ? s.saved : s.save;
+    });
+    document.querySelectorAll<HTMLElement>('[data-board-link]').forEach((a) => {
+      a.hidden = board.length === 0;
+      a.textContent = fill(s.link, { n: board.length });
+    });
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-board-save]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const kind = b.dataset.boardSave as LookKind;
+      board = toggleLook(board, kind);
+      persist();
+      refreshGallery();
+      renderBoard();
+      say(isOn(kind) ? s.added : s.removed);
+    });
+  });
+
+  /* ---------- the board view ---------- */
+  const root = document.querySelector<HTMLElement>('[data-board]');
+  const list = root?.querySelector<HTMLElement>('[data-board-list]') ?? null;
+  const empty = root?.querySelector<HTMLElement>('[data-board-empty]') ?? null;
+  const actions = root?.querySelector<HTMLElement>('[data-board-actions]') ?? null;
+
+  const itemFor = (item: BoardItem) => {
+    const li = document.createElement('li');
+    li.className = 'lb__item';
+    const fig = document.createElement('figure');
+    fig.className = 'lb__fig';
+    const art = document.createElement('div');
+    art.className = 'lb__art';
+    const tpl = root?.querySelector<HTMLTemplateElement>(`template[data-board-tpl="${item.kind}"]`);
+    const svg = tpl?.content.firstElementChild?.cloneNode(true);
+    if (svg) art.append(svg);
+    const cap = document.createElement('figcaption');
+    cap.textContent = t.home.looks[item.kind];
+    fig.append(art, cap);
+
+    const body = document.createElement('div');
+    body.className = 'lb__body-item';
+    const field = document.createElement('div');
+    field.className = 'lu-field';
+    const id = `lb-note-${item.kind}`;
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = s.note;
+    const area = document.createElement('textarea');
+    area.id = id;
+    area.maxLength = NOTE_MAX;
+    area.rows = 3;
+    area.value = item.note;
+    field.append(label, area);
+    const count = document.createElement('p');
+    count.className = 'lb__count';
+    const printed = document.createElement('p');
+    printed.className = 'lb__printed';
+    const showCount = () => {
+      count.textContent = fill(s.count, { n: [...area.value].length, max: NOTE_MAX });
+      printed.textContent = area.value;
+    };
+    showCount();
+    area.addEventListener('input', () => {
+      board = setNote(board, item.kind, area.value);
+      persist();
+      showCount();
+    });
+    area.addEventListener('blur', () => {
+      area.value = cleanNote(area.value);
+      board = setNote(board, item.kind, area.value);
+      persist();
+      showCount();
+    });
+
+    const btns = document.createElement('div');
+    btns.className = 'lb__btns';
+    const href = bookHref(item.kind);
+    const book = document.createElement('a');
+    book.className = 'lu-btn lu-btn--plum';
+    book.href = href ?? '#/services?s=bridal';
+    book.textContent = href ? s.book : s.bookBridal;
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'lu-btn lu-btn--ghost';
+    rm.textContent = s.remove;
+    rm.setAttribute('aria-label', `${s.remove} ${t.home.looks[item.kind]}`);
+    rm.addEventListener('click', () => {
+      board = toggleLook(board, item.kind);
+      persist();
+      refreshGallery();
+      renderBoard();
+      say(s.removed);
+    });
+    btns.append(book, rm);
+    body.append(field, count, printed, btns);
+    li.append(fig, body);
+    return li;
+  };
+
+  function renderBoard() {
+    if (!list || !empty || !actions) return;
+    list.replaceChildren(...board.map(itemFor));
+    empty.hidden = board.length > 0;
+    actions.hidden = board.length === 0;
+    list.hidden = board.length === 0;
+  }
+
+  root?.querySelector<HTMLButtonElement>('[data-board-print]')?.addEventListener('click', () => window.print());
+  root?.querySelector<HTMLButtonElement>('[data-board-clear]')?.addEventListener('click', () => {
+    if (!window.confirm(s.clearAsk)) return;
+    board = [];
+    persist();
+    refreshGallery();
+    renderBoard();
+    say(s.removed);
+  });
+
+  refreshGallery();
+  renderBoard();
+</script>
+
+<style is:global>
+  .lu .lb { padding-bottom: clamp(48px, 7vw, 88px); }
+  .lu .lb__body { display: grid; gap: 24px; }
+  .lu .lb__empty { padding: 18px 20px; border-radius: var(--r); background: var(--blush-2); color: var(--ink); }
+  .lu .lb__list { display: grid; gap: 18px; }
+  .lu .lb__item { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 24px; align-items: start; padding: 18px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+  .lu .lb__fig { margin: 0; }
+  .lu .lb__art { aspect-ratio: 3 / 4; overflow: hidden; border-radius: 16px; background: var(--surface-3); }
+  .lu .lb__art svg { display: block; width: 100%; height: 100%; }
+  .lu .lb__fig figcaption { margin-top: 8px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.1rem; color: var(--accent); }
+  .lu .lb__body-item { display: grid; gap: 10px; min-width: 0; }
+  .lu .lb__count { font-size: 13px; color: var(--mute); }
+  .lu .lb__printed { display: none; }
+  .lu .lb__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .lu .lb__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .lu .lb__actions[hidden], .lu .lb__list[hidden] { display: none; }
+  .lu .lb__save { position: absolute; inset-block-start: 12px; inset-inline-end: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 253, 251, 0.94); color: var(--accent); font-size: 13.5px; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+  .lu[data-theme='evening'] .lb__save { background: rgba(28, 13, 25, 0.9); }
+  .lu .lb__save[aria-pressed='true'] { background: var(--plum); border-color: var(--plum); color: var(--pearl); }
+  .lu .lb__save:hover { border-color: var(--plum); }
+  .lu .lb__link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 14.5px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  .lu .lb__link[hidden] { display: none; }
+  @media (max-width: 640px) { .lu .lb__item { grid-template-columns: minmax(0, 1fr); } .lu .lb__art { aspect-ratio: 4 / 3; } }
+  @media print {
+    body * { visibility: hidden !important; }
+    .lu .lb-print, .lu .lb-print * { visibility: visible !important; }
+    .lu .lb-print { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; margin: 0; }
+    .lu .lb__actions, .lu .lb__count, .lu .lb__btns, .lu .lb__body-item textarea, .lu .lb__empty { display: none !important; }
+    .lu .lb__printed { display: block !important; white-space: pre-wrap; color: #000; }
+    body:has(.lu[data-theme]) { background: #fff !important; }
+    .lu .lb-print { background: #fff !important; }
+    .lu .lb__item { break-inside: avoid; box-shadow: none; background: #fff !important; border-color: #999 !important; }
+    .lu .lb__art { background: #fff !important; }
+    .lu .lb__fig figcaption, .lu .lb__printed, .lu .lb__body-item label { color: #000 !important; }
+    .lu .lb__printed { overflow-wrap: anywhere; }
+    .lu .lb__body-item, .lu .lb__item { min-width: 0; }
+  }
+</style>
