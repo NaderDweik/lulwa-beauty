@@ -25,6 +25,7 @@ export const meta: DemoMeta = {
       'Time slots computed to fit the whole basket',
       'Digital gift card designer with live preview',
       'Bridal packages and inquiry form',
+      'Hair and skin quiz that builds a ready service basket',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -33,6 +34,7 @@ export const meta: DemoMeta = {
       'مواعيد محسوبة لتتّسع للسلّة كاملة',
       'مصمّم بطاقات هدايا رقمية بمعاينة حيّة',
       'باقات العرائس ونموذج استفسار',
+      'اختبار للشعر والبشرة يكوّن سلّة خدمات جاهزة',
     ],
   },
   views: ['', 'services', 'team', 'gift', 'book', 'my'],
