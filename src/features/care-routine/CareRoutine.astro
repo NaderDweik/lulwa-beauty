@@ -1,0 +1,259 @@
+---
+import { content } from '../../site/content';
+import { CARE_SERVICES } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const t = content[lang];
+---
+
+<section class="lu-view care" data-view="care" aria-labelledby="lu-h-care" data-care data-lang={lang} hidden>
+  <header class="lu-wrap lu-phead">
+    <p class="lu-kicker">{s.kicker}</p>
+    <h1 class="lu-ptitle" id="lu-h-care" tabindex="-1">{s.title}</h1>
+    <p class="lu-lede">{s.lead}</p>
+  </header>
+
+  <div class="lu-wrap care__body">
+    <form class="care__form" data-care-form>
+      <div class="lu-field care__date">
+        <label for="care-start">{s.start}</label>
+        <input id="care-start" name="start" type="date" data-care-start />
+      </div>
+      <fieldset class="lu-fieldset care__svcs">
+        <legend>{s.services}</legend>
+        <div class="lu-checks">
+          {CARE_SERVICES.map((id) => (
+            <label class="lu-check">
+              <input type="checkbox" name="svc" value={id} />
+              <span>{t.svc[id].name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </form>
+
+    <p class="care__hint" data-care-hint hidden>{s.fromBasket}</p>
+    <p class="care__msg" data-care-msg aria-live="polite"></p>
+    <div class="care__days" data-care-days></div>
+
+    <div class="care__btns">
+      <button type="button" class="lu-btn lu-btn--plum" data-care-ics>{s.ics}</button>
+      <button type="button" class="lu-btn lu-btn--line" data-care-clear>{s.clear}</button>
+    </div>
+    <p class="care__note">{s.note}</p>
+    <p class="care__med">{s.med}</p>
+  </div>
+</section>
+
+<script>
+  import { content } from '../../site/content';
+  import { parseDay, isoDay } from '../compare-packages/logic';
+  import { strings } from './strings';
+  import { CARE_SERVICES, icsFor, parseState, scheduleFor, type CareState } from './logic';
+
+  const KEY = 'lulwa:care';
+  const BASKET = 'lulwa:basket';
+
+  document.querySelectorAll<HTMLElement>('[data-care]').forEach((root) => {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const t = content[lang];
+    const form = root.querySelector<HTMLFormElement>('[data-care-form]');
+    const start = root.querySelector<HTMLInputElement>('[data-care-start]');
+    const hint = root.querySelector<HTMLElement>('[data-care-hint]');
+    const msg = root.querySelector<HTMLElement>('[data-care-msg]');
+    const days = root.querySelector<HTMLElement>('[data-care-days]');
+    const ics = root.querySelector<HTMLButtonElement>('[data-care-ics]');
+    const clear = root.querySelector<HTMLButtonElement>('[data-care-clear]');
+    if (!form || !start || !hint || !msg || !days || !ics || !clear) return;
+
+    const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO' : 'en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn',
+    } as Intl.DateTimeFormatOptions);
+    const todayIso = () => {
+      const n = new Date();
+      return isoDay(new Date(n.getFullYear(), n.getMonth(), n.getDate()));
+    };
+    const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+    // saved progress; a first visit with a basket starts from the services in it
+    let state: CareState = (() => {
+      try {
+        return parseState(JSON.parse(window.localStorage.getItem(KEY) ?? 'null'));
+      } catch {
+        return parseState(null);
+      }
+    })();
+    if (!state.services.length) {
+      try {
+        const raw = JSON.parse(window.localStorage.getItem(BASKET) ?? 'null') as { items?: { id?: unknown }[] } | null;
+        const ids = (raw?.items ?? []).map((i) => i?.id).filter((x): x is (typeof CARE_SERVICES)[number] => (CARE_SERVICES as string[]).includes(x as string));
+        if (ids.length) {
+          state = { ...state, services: [...new Set(ids)] };
+          hint.hidden = false;
+        }
+      } catch {
+        /* no basket to read */
+      }
+    }
+    if (!state.start) state = { ...state, start: todayIso() };
+
+    const save = () => {
+      try {
+        window.localStorage.setItem(KEY, JSON.stringify(state));
+      } catch {
+        /* storage unavailable: progress lasts for this visit */
+      }
+    };
+
+    const chosenDays = () => {
+      const d = parseDay(start.value);
+      return d ? scheduleFor(state.services, d) : null;
+    };
+
+    const counts = () => {
+      const all = chosenDays()?.flatMap((d) => d.tasks) ?? [];
+      return { done: all.filter((x) => state.done.includes(x.key)).length, total: all.length };
+    };
+
+    const updateMsg = () => {
+      if (!state.services.length) {
+        msg.textContent = s.pick;
+        return;
+      }
+      if (!parseDay(start.value)) {
+        msg.textContent = s.startInvalid;
+        return;
+      }
+      const c = counts();
+      msg.textContent = fill(s.done, { done: c.done, total: c.total });
+    };
+
+    const render = () => {
+      form.querySelectorAll<HTMLInputElement>('input[name="svc"]').forEach((i) => {
+        i.checked = state.services.includes(i.value as (typeof CARE_SERVICES)[number]);
+      });
+      start.value = state.start ?? '';
+      days.replaceChildren();
+      const plan = chosenDays();
+      if (plan) {
+        for (const day of plan) {
+          const sec = document.createElement('section');
+          sec.className = 'care__day';
+          const h = document.createElement('h3');
+          h.className = 'care__dayh';
+          const label = day.index === 0 ? s.visitDay : fill(s.dayLabel, { n: day.index });
+          h.textContent = `${label} · ${fmt.format(day.date)}`;
+          sec.append(h);
+          if (day.tasks.length) {
+            const ul = document.createElement('ul');
+            ul.className = 'care__list';
+            for (const task of day.tasks) {
+              const li = document.createElement('li');
+              const lab = document.createElement('label');
+              lab.className = 'care__task';
+              const box = document.createElement('input');
+              box.type = 'checkbox';
+              box.checked = state.done.includes(task.key);
+              box.dataset.key = task.key;
+              const mark = document.createElement('span');
+              mark.className = 'care__box';
+              mark.setAttribute('aria-hidden', 'true');
+              const text = document.createElement('span');
+              text.className = 'care__text';
+              const svc = document.createElement('strong');
+              svc.textContent = `${t.svc[task.service].name}: `;
+              text.append(svc, document.createTextNode(s.steps[task.id as keyof typeof s.steps]));
+              lab.append(box, mark, text);
+              li.append(lab);
+              ul.append(li);
+            }
+            sec.append(ul);
+          }
+          days.append(sec);
+        }
+      }
+      updateMsg();
+    };
+
+    form.addEventListener('change', (e) => {
+      const target = e.target as HTMLInputElement;
+      if (target.name === 'svc') {
+        state = { ...state, services: Array.from(form.querySelectorAll<HTMLInputElement>('input[name="svc"]:checked')).map((i) => i.value as (typeof CARE_SERVICES)[number]) };
+      }
+      if (target.name === 'start') {
+        const d = parseDay(start.value);
+        if (d) state = { ...state, start: isoDay(d) };
+      }
+      save();
+      render();
+    });
+
+    days.addEventListener('change', (e) => {
+      const box = e.target as HTMLInputElement;
+      if (!box.dataset.key) return;
+      const done = new Set(state.done);
+      if (box.checked) done.add(box.dataset.key);
+      else done.delete(box.dataset.key);
+      state = { ...state, done: [...done] };
+      save();
+      updateMsg();
+    });
+
+    ics.addEventListener('click', () => {
+      const plan = chosenDays();
+      if (!plan) return;
+      const events = plan.flatMap((d) =>
+        d.tasks.map((task) => ({ date: d.date, summary: `${t.svc[task.service].name}: ${s.steps[task.id as keyof typeof s.steps]}`, uid: task.key.replace('@', '-') })),
+      );
+      if (!events.length) return;
+      const blob = new Blob([icsFor(events, new Date())], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lulwa-aftercare.ics';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    clear.addEventListener('click', () => {
+      state = { services: [], done: [], start: todayIso() };
+      hint.hidden = true;
+      save();
+      render();
+    });
+
+    save();
+    render();
+  });
+</script>
+
+<style is:global>
+  .lu .care { padding-bottom: clamp(48px, 7vw, 88px); }
+  .lu .care__body { display: grid; gap: 0; }
+  .lu .care__form { display: grid; gap: 22px; }
+  .lu .care__date { max-width: 260px; }
+  .lu .care__svcs { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .lu .care__hint { margin-top: 22px; padding: 12px 16px; border-radius: 14px; background: var(--blush-2); color: var(--ink); font-size: 14.5px; }
+  .lu .care__msg { margin-top: 22px; min-height: 1.6em; font-weight: 500; color: var(--accent); }
+  .lu .care__days { display: grid; gap: 28px; margin-top: 16px; }
+  .lu .care__day { display: grid; gap: 6px; }
+  .lu .care__dayh { font-family: var(--fd); font-weight: var(--fdw); font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.2; color: var(--accent); padding-bottom: 6px; border-bottom: 1px solid var(--line-2); }
+  .lu .care__list { display: grid; }
+  .lu .care__task { position: relative; display: flex; align-items: flex-start; gap: 14px; min-height: 44px; padding: 12px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .lu .care__task input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .lu .care__box { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 7px; border: 1.5px solid var(--line-2); background: var(--surface-2); transition: background-color 0.2s ease, border-color 0.2s ease; }
+  .lu .care__task input:checked + .care__box { background-color: var(--plum); border-color: var(--plum); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fbf6f1' stroke-width='2'%3E%3Cpath d='M2 6.5l2.5 2.5L10 3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: center; background-size: 12px; }
+  .lu .care__task input:focus-visible + .care__box { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .lu .care__text { color: var(--ink); }
+  .lu .care__text strong { font-weight: 500; color: var(--accent); }
+  .lu .care__task input:checked ~ .care__text { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .lu .care__btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .lu .care__note, .lu .care__med { margin-top: 18px; font-size: 13px; font-style: italic; color: var(--mute); max-width: 70ch; }
+  @media (prefers-reduced-motion: reduce) { .lu .care__box { transition: none; } }
+</style>
