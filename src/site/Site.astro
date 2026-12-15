@@ -46,6 +46,9 @@ import LookBoard from '../features/look-board/LookBoard.astro';
 import PatchTest from '../features/patch-test/PatchTest.astro';
 import GroupBooking from '../features/group-booking/GroupBooking.astro';
 import { strings as group } from '../features/group-booking/strings';
+import GiftCard from '../features/gift-schedule/GiftCard.astro';
+import GiftSchedule from '../features/gift-schedule/GiftSchedule.astro';
+import { strings as gsched } from '../features/gift-schedule/strings';
 import RefreshPlanner from '../features/refresh-planner/RefreshPlanner.astro';
 import { strings as refresh } from '../features/refresh-planner/strings';
 import { strings as patch } from '../features/patch-test/strings';
@@ -696,6 +699,20 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
             </div>
           </fieldset>
 
+          <fieldset class="lu-gstep lu-gstep--when">
+            <legend class="lu-gstep__t"><span aria-hidden="true">IV</span>{gsched[lang].stepWhen}</legend>
+            <div class="lu-field">
+              <label for="lu-g-when">{gsched[lang].dateLabel}</label>
+              <input id="lu-g-when" name="when" type="date" dir="ltr" data-lu-gwhen aria-describedby="lu-g-when-h lu-g-when-e" />
+              <p class="lu-hint" id="lu-g-when-h">{gsched[lang].dateHint}</p>
+              <p class="lu-err" id="lu-g-when-e" data-gs-err="when" hidden></p>
+            </div>
+            <div class="lu-gsched">
+              <button type="button" class="lu-btn lu-btn--plum" data-lu-gsched>{gsched[lang].schedule}</button>
+              <p class="lu-hint" data-gs-msg aria-live="polite"></p>
+            </div>
+          </fieldset>
+
           <div class="lu-gform__btns">
             <button type="submit" class="lu-btn lu-btn--plum lu-btn--lg"><Icon name="whatsapp" size={20} />{G.send}</button>
             <button type="button" class="lu-btn lu-btn--ghost" data-lu-greset>{G.reset}</button>
@@ -705,30 +722,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
 
         <aside class="lu-gprev" aria-label={G.previewLabel}>
           <div class="lu-gprev__stick">
-            <div class="lu-gcard" data-design="pearl" data-lu-gcard>
-              <svg class="lu-gcard__orn" viewBox="0 0 200 240" aria-hidden="true">
-                <path d="M20 240V100a80 80 0 0 1 160 0v140" fill="none" stroke="currentColor" stroke-width="1" />
-                <path d="M36 240V104a64 64 0 0 1 128 0v136" fill="none" stroke="currentColor" stroke-width="0.6" opacity="0.6" />
-                <g fill="currentColor" opacity="0.8">
-                  {Array.from({ length: 9 }).map((_, i) => <circle cx={60 + i * 10} cy={44 - Math.sin((i / 8) * Math.PI) * 12} r="2.6" />)}
-                </g>
-              </svg>
-              <div class="lu-gcard__top">
-                <span class="lu-gcard__brand">{t.brand.name}<small>{t.brand.sub}</small></span>
-                <span class="lu-gcard__kind"><Icon name="gift" size={16} /></span>
-              </div>
-              <p class="lu-gcard__val" data-lu-gval>{price(50)}</p>
-              <p class="lu-gcard__svc" data-lu-gsvc hidden></p>
-              <div class="lu-gcard__body">
-                <p class="lu-gcard__to"><small>{G.cardFor}</small> <span data-lu-gto>{G.cardDefaultTo}</span></p>
-                <p class="lu-gcard__msg" data-lu-gmsg>{G.messagePh}</p>
-                <p class="lu-gcard__from"><small>{G.cardFrom}</small> <span data-lu-gfrom>{G.cardDefaultFrom}</span></p>
-              </div>
-              <div class="lu-gcard__foot">
-                <span>{G.cardValid}</span>
-                <span dir="ltr" data-lu-gcode>LU-0000-0000</span>
-              </div>
-            </div>
+            <GiftCard lang={lang} />
             <ul class="lu-perks">
               {G.perks.map((p, i) => (
                 <li>
@@ -740,6 +734,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
           </div>
         </aside>
       </div>
+      <GiftSchedule lang={lang} />
     </section>
 
     <!-- ================= BOOK ================= -->
@@ -978,6 +973,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
             <li><a href="#/services?s=patch">{patch[lang].footer}</a></li>
             <li><a href="#/group">{group[lang].footer}</a></li>
             <li><a href="#/refresh">{refresh[lang].footer}</a></li>
+            <li><a href="#/gift?s=scheduled">{gsched[lang].footer}</a></li>
           </ul>
         </div>
         <div>
@@ -1024,6 +1020,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
   import { addBooking, isoDay, pointsFor, mountMyBookings } from './bookings';
   import { parseAdd } from '../features/hair-quiz/logic';
   import { estimate } from '../features/compare-packages/logic';
+  import { cardText, cardValue, fieldsOf, phoneOk, type CardFields } from '../features/gift-schedule/logic';
+  import { paintCard } from '../features/gift-schedule/paint';
 
   const root = document.querySelector<HTMLElement>('[data-lu]');
   if (root) init(root);
@@ -1049,7 +1047,6 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       if (fn) fn(title, body, preview);
       else window.alert(`${title}\n\n${body}${preview ? `\n\n${preview}` : ''}`);
     };
-    const phoneOk = (v: string) => /^(?:\+?962|0)?7[789]\d{7}$/.test(v.replace(/[\s\-()]/g, ''));
     root.classList.add('is-js');
     if (!reduce) root.classList.add('is-motion');
 
@@ -1904,31 +1901,27 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     const gcard = $('[data-lu-gcard]');
     const GKEY = 'lulwa:gift';
     let lastDesign = '';
-    const gGet = () => {
+    const gFields = (): CardFields => {
       const fd = gform ? new FormData(gform) : new FormData();
-      const mode = String(fd.get('mode') || 'amount');
-      const amtRaw = String(fd.get('amount') || '50');
-      const custom = Number(fd.get('custom') || 0);
-      const gsvc = String(fd.get('gsvc') || 'facial') as ServiceId;
-      const value = mode === 'service' ? spec(gsvc, services[gsvc].variants ? 'medium' : null).price : amtRaw === 'custom' ? custom : Number(amtRaw);
-      return {
-        mode,
-        amtRaw,
-        custom,
-        gsvc,
-        value,
-        design: String(fd.get('design') || 'pearl'),
-        to: String(fd.get('to') || '').trim(),
-        from: String(fd.get('from') || '').trim(),
-        msg: String(fd.get('msg') || '').trim(),
-        phone: String(fd.get('phone') || '').trim(),
-      };
+      return fieldsOf((k) => {
+        const v = fd.get(k);
+        return typeof v === 'string' ? v : null;
+      });
     };
-    const gCode = (s: string) => {
-      let h = 2166136261;
-      for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-      const a = (h >>> 0).toString(36).toUpperCase().padStart(7, '0');
-      return `LU-${a.slice(0, 4)}-${a.slice(-4)}`;
+    const gGet = () => {
+      const f = gFields();
+      return {
+        mode: f.mode || 'amount',
+        amtRaw: f.amount || '50',
+        custom: Number(f.custom || 0),
+        gsvc: (f.gsvc || 'facial') as ServiceId,
+        value: cardValue(f),
+        design: f.design || 'pearl',
+        to: f.to.trim(),
+        from: f.from.trim(),
+        msg: f.msg.trim(),
+        phone: f.phone.trim(),
+      };
     };
     const gRender = () => {
       if (!gform || !gcard) return;
@@ -1936,25 +1929,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       $$<HTMLElement>('[data-lu-gpanel]').forEach((p) => (p.hidden = p.dataset.luGpanel !== g.mode));
       const cw = $('[data-lu-gcustom]');
       if (cw) cw.hidden = !(g.mode === 'amount' && g.amtRaw === 'custom');
-      gcard.dataset.design = g.design;
-      const val = $('[data-lu-gval]', gcard);
-      const svc = $('[data-lu-gsvc]', gcard);
-      if (val) val.textContent = g.value > 0 ? price(g.value) : '—';
-      if (svc) {
-        svc.hidden = g.mode !== 'service';
-        svc.textContent = g.mode === 'service' ? svcName(g.gsvc) : '';
-      }
-      const to = $('[data-lu-gto]', gcard);
-      const from = $('[data-lu-gfrom]', gcard);
-      const msg = $('[data-lu-gmsg]', gcard);
-      if (to) to.textContent = g.to || G.cardDefaultTo;
-      if (from) from.textContent = g.from || G.cardDefaultFrom;
-      if (msg) {
-        msg.textContent = g.msg || G.messagePh;
-        msg.classList.toggle('is-ph', !g.msg);
-      }
-      const code = $('[data-lu-gcode]', gcard);
-      if (code) code.textContent = gCode(`${g.to}|${g.from}|${g.value}|${g.design}`);
+      paintCard(gcard, cardText(gFields(), lang), { to: G.cardDefaultTo, from: G.cardDefaultFrom, msg: G.messagePh });
       const cnt = $('[data-lu-gcount]');
       const msgIn = $<HTMLTextAreaElement>('#lu-g-msg');
       if (cnt && msgIn) cnt.textContent = fill(G.left, { n: 160 - msgIn.value.length });
@@ -2002,10 +1977,6 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         gRender();
         gSave();
       });
-      $('[data-lu-gprint]')?.addEventListener('click', () => {
-        gRender();
-        window.print();
-      });
       $('[data-lu-greset]')?.addEventListener('click', () => {
         gform.reset();
         try {
@@ -2029,7 +2000,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
           errs[0][2]?.focus();
           return;
         }
-        const code = gCode(`${g.to}|${g.from}|${g.value}|${g.design}`);
+        const code = cardText(gFields(), lang).code;
         const lines = [
           fill(G.waHello, { to: g.to }),
           '',
@@ -2082,7 +2053,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       const bridal = r.view === 'services' && r.params.get('s') === 'bridal';
       const jumpTo: Record<string, string> = { quiz: '#lu-quiz', studio: '#lu-studio', patch: '#lu-patch', bridal: '#lu-bridal' };
       const sKey = r.params.get('s') ?? '';
-      const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : null;
+      const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : r.view === 'gift' && sKey === 'scheduled' ? '#lu-gs' : null;
       const navId = bridal ? 'bridal' : r.view;
       $$('[data-lu-nav]').forEach((a) => {
         if (a.dataset.luNav === navId) a.setAttribute('aria-current', 'page');
@@ -2984,8 +2955,6 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
   .lu-reviews__grid li[hidden] { display: none; }
   @media print {
     body * { visibility: hidden !important; }
-    .lu-gprev, .lu-gprev * { visibility: visible !important; }
-    .lu-gprev { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; }
   }
 
   /* floating bar + toast */
