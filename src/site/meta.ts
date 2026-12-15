@@ -31,6 +31,7 @@ export const meta: DemoMeta = {
       'Aftercare routine per service with day-by-day reminders',
       'Look board: save looks with notes for your stylist, and print it',
       'Patch-test check: warns when colour or lashes need one first',
+      'Group visit planner: friends, services, parallel stylists, finish time',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -45,12 +46,13 @@ export const meta: DemoMeta = {
       'روتين عناية بعد كل خدمة مع تذكيرات يوماً بيوم',
       'لوحة إطلالات: احفظي الإطلالات مع ملاحظات للمصففة، واطبعيها',
       'فحص اختبار الحساسية: ينبّه إلى الاختبار قبل الصبغة أو الرموش',
+      'مخطط الزيارة الجماعية: الصديقات والخدمات والمصففات معاً ووقت الانتهاء',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },

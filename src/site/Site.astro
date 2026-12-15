@@ -44,6 +44,8 @@ import ThemeToggle from '../features/evening-theme/ThemeToggle.astro';
 import CareRoutine from '../features/care-routine/CareRoutine.astro';
 import LookBoard from '../features/look-board/LookBoard.astro';
 import PatchTest from '../features/patch-test/PatchTest.astro';
+import GroupBooking from '../features/group-booking/GroupBooking.astro';
+import { strings as group } from '../features/group-booking/strings';
 import { strings as patch } from '../features/patch-test/strings';
 import { strings as board } from '../features/look-board/strings';
 import { strings as care } from '../features/care-routine/strings';
@@ -745,6 +747,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         <h1 class="lu-ptitle" id="lu-h-book" tabindex="-1" data-rv>{B.title}</h1>
         <p class="lu-lede" data-rv>{B.intro}</p>
         <p class="lu-prenote" data-lu-prenote hidden></p>
+        <p class="lu-note"><a class="lu-link" href="#/group">{group[lang].footer}</a></p>
       </header>
 
       <div class="lu-wrap lu-book" data-lu-book>
@@ -917,6 +920,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
 
     <CareRoutine lang={lang} />
     <LookBoard lang={lang} />
+    <GroupBooking lang={lang} />
     <MyBookings lang={lang} />
     <NotFound lang={lang} />
   </main>
@@ -969,6 +973,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
             <li><a href="#/care">{care[lang].footer}</a></li>
             <li><a href="#/board">{board[lang].footer}</a></li>
             <li><a href="#/services?s=patch">{patch[lang].footer}</a></li>
+            <li><a href="#/group">{group[lang].footer}</a></li>
           </ul>
         </div>
         <div>
