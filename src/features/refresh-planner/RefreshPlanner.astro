@@ -1,0 +1,112 @@
+---
+import { content } from '../../site/content';
+import { REFRESHES } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const t = content[lang];
+const fillN = (tpl: string, n: number) => tpl.replace('{n}', String(n));
+---
+
+<section class="lu-view rp" data-view="refresh" aria-labelledby="lu-h-refresh" data-rp data-lang={lang} hidden>
+  <header class="lu-wrap lu-phead">
+    <p class="lu-kicker">{s.kicker}</p>
+    <h1 class="lu-ptitle" id="lu-h-refresh" tabindex="-1">{s.title}</h1>
+    <p class="lu-lede">{s.lead}</p>
+  </header>
+
+  <div class="lu-wrap rp__body">
+    <ul class="rp__list" aria-label={s.shown}>
+      {REFRESHES.map((r) => {
+        const name = t.svc[r.service].name;
+        return (
+          <li class="rp__card" data-rp-card={r.id}>
+            <div class="lu-field">
+              <label for={`lu-rp-${r.id}`}>{name}: {s.last}</label>
+              <input id={`lu-rp-${r.id}`} type="date" aria-describedby={`lu-rp-${r.id}-h lu-rp-${r.id}-e`} data-rp-input={r.id} />
+              <p class="lu-hint" id={`lu-rp-${r.id}-h`} data-rp-hint={r.id}>{s.enter}</p>
+              <p class="lu-err" id={`lu-rp-${r.id}-e`} data-rp-err={r.id} hidden></p>
+            </div>
+            <p class="rp__every">{fillN(s.every, r.days / 7)}</p>
+            <p class="rp__msg" aria-live="polite" data-rp-msg={r.id}></p>
+            <a class="lu-btn lu-btn--line" href={`#/book?add=${r.service}`}>{s.book.replace('{name}', name)}</a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="lu-note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { content } from '../../site/content';
+  import { DAY_MS, dayNumber, isoOfDay, localISO } from '../../site/dates';
+  import { loadBookings } from '../../site/bookings';
+  import { REFRESHES, dueState, lastVisitFor, readVisit, type RefreshId } from './logic';
+  import { strings } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-rp]');
+  if (root) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const t = content[lang];
+    const fill = (tpl: string, v: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+    // UTC: a day number is a calendar day, so format it without the local timezone shifting it.
+    const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const today = () => dayNumber(localISO(new Date())) ?? 0;
+    const el = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+
+    // Fill each last visit from the bookings kept on this device, once, and say so.
+    const prefill = new Map<RefreshId, string>();
+    const visits = loadBookings();
+    for (const r of REFRESHES) {
+      const last = lastVisitFor(visits, r.service, today());
+      const input = el<HTMLInputElement>(`[data-rp-input="${r.id}"]`);
+      if (input && last !== null) {
+        prefill.set(r.id, isoOfDay(last));
+        input.value = isoOfDay(last);
+      }
+    }
+
+    const render = () => {
+      const now = today();
+      for (const r of REFRESHES) {
+        const input = el<HTMLInputElement>(`[data-rp-input="${r.id}"]`);
+        const hint = el<HTMLElement>(`[data-rp-hint="${r.id}"]`);
+        const err = el<HTMLElement>(`[data-rp-err="${r.id}"]`);
+        const msg = el<HTMLElement>(`[data-rp-msg="${r.id}"]`);
+        if (!input || !hint || !err || !msg) continue;
+
+        const { day, error } = readVisit(input.value, now);
+        err.textContent = error === 'future' ? s.future : error === 'bad' ? s.bad : '';
+        err.hidden = error === null;
+        input.setAttribute('aria-invalid', String(error !== null));
+        hint.textContent = input.value !== '' && input.value === prefill.get(r.id) ? s.fromBooking : s.enter;
+
+        if (error) {
+          msg.textContent = '';
+          continue;
+        }
+        const { state, due } = dueState(day, r.days, now);
+        const date = due === null ? '' : fmt.format(new Date(due * DAY_MS));
+        msg.textContent = state === 'none' ? s.none : fill(s[state], { date });
+      }
+    };
+
+    root.addEventListener('input', render);
+    root.addEventListener('change', render);
+    render();
+  }
+</script>
+
+<style>
+  .rp__body { margin-top: clamp(24px, 4vw, 40px); display: grid; gap: 24px; }
+  .rp__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .rp__card { display: grid; gap: 14px; align-content: start; padding: 20px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--surface); }
+  .rp__every { margin: 0; font-size: 14px; color: var(--mute); }
+  .rp__msg { margin: 0; min-height: 3em; color: var(--ink); font-size: 15px; line-height: 1.6; }
+  .rp__msg:empty { display: none; }
+  .rp__card .lu-btn { justify-self: start; }
+</style>
