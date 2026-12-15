@@ -41,6 +41,7 @@ export const meta: DemoMeta = {
       'Product shelf: aftercare products for your booked services, reserved for pickup with a code',
       'Pearl rewards: points from finished visits, a string of pearls by tier, one birthday treat a year',
       'Year in beauty: a recap card you can download, with your visits, spending and looks',
+      'Salon classes: live places for the next two weeks, from the site\'s own API',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -65,12 +66,13 @@ export const meta: DemoMeta = {
       'رف المنتجات: منتجات العناية لخدماتك المحجوزة، مع حجز للاستلام برمز',
       'مكافآت اللؤلؤ: نقاط من الزيارات المنتهية، وعقد لؤلؤ حسب المستوى، وعلاج واحد في عيد الميلاد كل سنة',
       'سنتكِ في الجمال: بطاقة تذكارية قابلة للتحميل، بزياراتكِ ومصروفكِ وإطلالاتكِ',
+      'دروس الصالون: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy', 'shelf', 'pearls', 'year'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy', 'shelf', 'pearls', 'year', 'sessions'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Product shelf', 'Pearl rewards', 'Year in beauty'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'رف المنتجات', 'مكافآت اللؤلؤ', 'سنتكِ في الجمال'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app', 'Privacy centre', 'Product shelf', 'Pearl rewards', 'Year in beauty', 'Salon classes'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'رف المنتجات', 'مكافآت اللؤلؤ', 'سنتكِ في الجمال', 'دروس الصالون'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
