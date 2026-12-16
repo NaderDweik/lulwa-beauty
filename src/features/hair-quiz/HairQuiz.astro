@@ -14,7 +14,7 @@ const faceIds: FaceGoal[] = ['browshape', 'browlam', 'lashlift', 'express', 'fac
 const lengthIds: Length[] = lengths;
 ---
 
-<section class="lu-wrap hq" id="lu-quiz" aria-labelledby="lu-h-quiz" data-hq data-lang={lang}>
+<section class="lu-wrap hq" id="lu-quiz" aria-labelledby="lu-h-quiz" data-hq data-lang={lang} tabindex="-1">
   <div class="lu-sechead hq__head" data-sr>
     <div>
       <p class="lu-kicker">{s.kicker}</p>
@@ -167,7 +167,8 @@ const lengthIds: Length[] = lengths;
 </script>
 
 <style is:global>
-  .lu .hq { padding-block: clamp(48px, 7vw, 88px) 0; }
+  .lu .hq { padding-block: clamp(48px, 7vw, 88px) 0; scroll-margin-top: var(--head-h); }
+  .lu .hq:focus { outline: none; }
   .lu .hq__head { margin-bottom: clamp(24px, 3vw, 36px); }
   .lu .hq__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 26px) clamp(20px, 3vw, 40px); align-items: start; }
   .lu .hq__q { margin: 0; padding: 0; border: 0; min-width: 0; }
