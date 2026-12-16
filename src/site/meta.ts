@@ -26,6 +26,7 @@ export const meta: DemoMeta = {
       'Digital gift card designer with live preview',
       'Bridal packages and inquiry form',
       'Hair and skin quiz that builds a ready service basket',
+      'Shade studio: try hair and nail colours on an illustrated look',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -35,6 +36,7 @@ export const meta: DemoMeta = {
       'مصمّم بطاقات هدايا رقمية بمعاينة حيّة',
       'باقات العرائس ونموذج استفسار',
       'اختبار للشعر والبشرة يكوّن سلّة خدمات جاهزة',
+      'استوديو الألوان: جرّبي صبغة الشعر والأظافر على إطلالة مرسومة',
     ],
   },
   views: ['', 'services', 'team', 'gift', 'book', 'my'],

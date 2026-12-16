@@ -38,6 +38,8 @@ import MyBookings from './MyBookings.astro';
 import NotFound from './NotFound.astro';
 import HairQuiz from '../features/hair-quiz/HairQuiz.astro';
 import { strings as quiz } from '../features/hair-quiz/strings';
+import ShadeStudio from '../features/shade-studio/ShadeStudio.astro';
+import { strings as studio } from '../features/shade-studio/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -363,6 +365,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       </header>
 
       <HairQuiz lang={lang} />
+
+      <ShadeStudio lang={lang} />
 
       <div class="lu-filterbar" data-lu-filterbar>
         <div class="lu-wrap">
@@ -929,7 +933,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
           <ul class="lu-foot__links">
             {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
             <li><a href="#/book">{t.nav.cta}</a></li>
-            <li><a href="#/services">{quiz[lang].footer}</a></li>
+            <li><a href="#/services?s=quiz">{quiz[lang].footer}</a></li>
+            <li><a href="#/services?s=studio">{studio[lang].footer}</a></li>
           </ul>
         </div>
         <div>
@@ -2031,6 +2036,9 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       currentView = r.view;
       views.forEach((v) => (v.hidden = v.dataset.view !== r.view));
       const bridal = r.view === 'services' && r.params.get('s') === 'bridal';
+      const jumpTo: Record<string, string> = { quiz: '#lu-quiz', studio: '#lu-studio', bridal: '#lu-bridal' };
+      const sKey = r.params.get('s') ?? '';
+      const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : null;
       const navId = bridal ? 'bridal' : r.view;
       $$('[data-lu-nav]').forEach((a) => {
         if (a.dataset.luNav === navId) a.setAttribute('aria-current', 'page');
@@ -2082,9 +2090,9 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       syncBar();
 
       const view = views.find((v) => v.dataset.view === r.view);
-      if (bridal) {
+      if (jump) {
         requestAnimationFrame(() => {
-          const sec = $('#lu-bridal');
+          const sec = $(jump);
           sec?.scrollIntoView({ behavior: first || reduce ? 'auto' : 'smooth', block: 'start' });
           sec?.focus({ preventScroll: true });
         });
@@ -2094,7 +2102,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       lastHash = location.hash;
       if (view && changedView) {
         enter(view, first);
-        if (!first && !bridal) view.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+        if (!first && !jump) view.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
       }
     };
 
