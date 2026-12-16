@@ -27,6 +27,7 @@ export const meta: DemoMeta = {
       'Bridal packages and inquiry form',
       'Hair and skin quiz that builds a ready service basket',
       'Shade studio: try hair and nail colours on an illustrated look',
+      'Bridal package comparison with a countdown plan to the wedding day',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -37,6 +38,7 @@ export const meta: DemoMeta = {
       'باقات العرائس ونموذج استفسار',
       'اختبار للشعر والبشرة يكوّن سلّة خدمات جاهزة',
       'استوديو الألوان: جرّبي صبغة الشعر والأظافر على إطلالة مرسومة',
+      'مقارنة باقات العروس مع خطة عدّ تنازلي حتى يوم العرس',
     ],
   },
   views: ['', 'services', 'team', 'gift', 'book', 'my'],

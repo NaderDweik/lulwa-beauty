@@ -1,0 +1,171 @@
+---
+import Icon from '../../site/Icon.astro';
+import { content, packageIds, packagePrices } from '../../site/content';
+import { coverRows, extraPersonJod, includedPeople, type Cover } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const t = content[lang];
+const S = t.servicesPage;
+const label = (c: Cover) => (c === 'bride' ? s.cover.bride : c === 'party' ? s.cover.party : s.cover.no);
+---
+
+<div class="cp" data-cp data-lang={lang}>
+  <div class="cp__table-wrap">
+    <table class="cp__table">
+      <caption class="lu-sr">{s.table}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{s.feature}</th>
+          {packageIds.map((p) => <th scope="col">{S.packages[p].name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {coverRows.map((r) => (
+          <tr>
+            <th scope="row">{s.rows[r.key]}</th>
+            {packageIds.map((p) => {
+              const c = r[p];
+              return (
+                <td class:list={[c === 'no' && 'cp__no']}>
+                  {c === 'yes' ? <><Icon name="check" size={18} /><span class="lu-sr">{s.yes}</span></> : c === 'no' ? <span class="cp__nolabel">{s.cover.no}</span> : <>{label(c)}</>}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row">{s.included}</th>
+          {packageIds.map((p) => <td>{includedPeople[p]}</td>)}
+        </tr>
+        <tr>
+          <th scope="row">{s.extra}</th>
+          {packageIds.map((p) => <td>{extraPersonJod} <small>{t.common.jod}</small></td>)}
+        </tr>
+        <tr class="cp__price">
+          <th scope="row">{s.price}</th>
+          {packageIds.map((p) => <td><strong>{packagePrices[p]}</strong> <small>{t.common.jod}</small></td>)}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cp__count">
+    <div class="cp__intro">
+      <p class="lu-kicker">{s.countKicker}</p>
+      <h3 class="lu-h3">{s.countTitle}</h3>
+      <p>{s.countLead}</p>
+    </div>
+    <div class="cp__picker">
+      <div class="lu-field">
+        <label for="cp-date">{s.date}</label>
+        <input id="cp-date" name="wedding" type="date" data-cp-date aria-describedby="cp-msg" />
+      </div>
+      <p class="cp__msg" id="cp-msg" data-cp-msg aria-live="polite">{s.idle}</p>
+    </div>
+    <ol class="cp__steps" data-cp-steps hidden></ol>
+    <p class="cp__note">{s.note}</p>
+  </div>
+</div>
+
+<script>
+  import { strings } from './strings';
+  import { daysBetween, isoDay, parseDay, planFor, stateOf, type Step } from './logic';
+
+  document.querySelectorAll<HTMLElement>('[data-cp]').forEach((root) => {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const input = root.querySelector<HTMLInputElement>('[data-cp-date]');
+    const msg = root.querySelector<HTMLElement>('[data-cp-msg]');
+    const list = root.querySelector<HTMLOListElement>('[data-cp-steps]');
+    if (!input || !msg || !list) return;
+    const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO' : 'en-GB', {
+      weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', numberingSystem: 'latn',
+    } as Intl.DateTimeFormatOptions);
+    const label = (step: Step) => s.stepTitle[step.key];
+
+    const render = () => {
+      list.replaceChildren();
+      list.hidden = true;
+      if (!input.value) {
+        msg.textContent = s.idle;
+        return;
+      }
+      const wedding = parseDay(input.value);
+      if (!wedding) {
+        msg.textContent = s.invalid;
+        return;
+      }
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const n = daysBetween(today, wedding);
+      msg.textContent = n === 0 ? s.today : n < 0 ? s.passed : n === 1 ? s.oneDay : s.dayLeft.replace('{n}', String(n));
+      if (n < 0) return;
+
+      list.hidden = false;
+      let nextShown = false;
+      for (const step of planFor(wedding)) {
+        const state = stateOf(step, today);
+        const li = document.createElement('li');
+        li.className = `cp__step cp__step--${state}`;
+        const when = document.createElement('time');
+        when.dateTime = isoDay(step.date);
+        when.textContent = fmt.format(step.date);
+        const what = document.createElement('p');
+        what.textContent = label(step);
+        const tag = document.createElement('span');
+        tag.className = 'cp__tag';
+        if (state === 'past') tag.textContent = s.done;
+        else if (state === 'today') tag.textContent = s.now;
+        else if (!nextShown) {
+          tag.textContent = s.next;
+          nextShown = true;
+        }
+        li.append(when, what, tag);
+        list.append(li);
+      }
+    };
+
+    input.addEventListener('input', render);
+    input.addEventListener('change', render);
+  });
+</script>
+
+<style is:global>
+  .lu .cp { margin-top: clamp(40px, 6vw, 72px); }
+  .lu .cp__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 14.5px; }
+  .lu .cp__table th, .lu .cp__table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  .lu .cp__table tbody tr:last-child th, .lu .cp__table tbody tr:last-child td { border-bottom: 0; }
+  .lu .cp__table thead th { padding-block: 16px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.15rem; color: var(--plum); background: var(--pearl-2); }
+  .lu .cp__table tbody th[scope='row'] { width: 38%; text-align: start; font-weight: 400; color: var(--ink); }
+  .lu .cp__table td { color: var(--plum); font-weight: 500; }
+  .lu .cp__table td .lu-ico { display: inline-block; vertical-align: middle; color: var(--plum); }
+  .lu .cp__nolabel { font-size: 12.5px; }
+  .lu .cp__table td.cp__no { color: var(--mute); font-weight: 400; }
+  .lu .cp__table td small { font-size: 12px; font-weight: 400; color: var(--mute); }
+  .lu .cp__price th, .lu .cp__price td { background: var(--blush-2); }
+  .lu .cp__price td strong { font-family: var(--fd); font-size: 1.45rem; font-weight: 600; color: var(--plum); }
+  .lu .cp__count { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 56px); align-items: start; margin-top: clamp(48px, 7vw, 88px); }
+  .lu .cp__intro p:last-child { margin-top: 10px; color: var(--mute); max-width: 52ch; }
+  .lu .cp__picker { display: grid; gap: 10px; }
+  .lu .cp__msg { min-height: 1.6em; font-weight: 500; color: var(--plum); }
+  .lu .cp__steps { grid-column: 1 / -1; display: grid; gap: 0; margin-top: 8px; }
+  .lu .cp__step { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .lu .cp__step time { font-size: 14px; color: var(--mute); }
+  .lu .cp__step p { color: var(--ink); }
+  .lu .cp__step--past p { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line-2); }
+  .lu .cp__tag { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--champ-ink); white-space: nowrap; }
+  .lu:lang(ar) .cp__tag { letter-spacing: 0; font-size: 13px; }
+  .lu .cp__step--today { background: var(--blush-2); padding-inline: 14px; border-radius: 14px; }
+  .lu .cp__note { grid-column: 1 / -1; font-size: 13px; font-style: italic; color: var(--mute); }
+  @media (max-width: 760px) { .lu .cp__count { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) {
+    .lu .cp__table { font-size: 13px; }
+    .lu .cp__table th, .lu .cp__table td { padding: 10px 5px; }
+    .lu .cp__table tbody th[scope='row'] { width: 34%; }
+    .lu .cp__step { grid-template-columns: minmax(0, 1fr) auto; }
+    .lu .cp__step time { grid-column: 1 / -1; }
+  }
+</style>
