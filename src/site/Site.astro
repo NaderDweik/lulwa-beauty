@@ -39,6 +39,7 @@ import NotFound from './NotFound.astro';
 import HairQuiz from '../features/hair-quiz/HairQuiz.astro';
 import { strings as quiz } from '../features/hair-quiz/strings';
 import ShadeStudio from '../features/shade-studio/ShadeStudio.astro';
+import ComparePackages from '../features/compare-packages/ComparePackages.astro';
 import { strings as studio } from '../features/shade-studio/strings';
 
 interface Props { lang: 'en' | 'ar'; }
@@ -451,6 +452,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
               </li>
             ))}
           </ul>
+          <ComparePackages lang={lang} />
 
           <div class="lu-bform-wrap">
             <div class="lu-bform__intro" data-sr>
@@ -979,6 +981,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
   } from './content';
   import { addBooking, isoDay, pointsFor, mountMyBookings } from './bookings';
   import { parseAdd } from '../features/hair-quiz/logic';
+  import { estimate } from '../features/compare-packages/logic';
 
   const root = document.querySelector<HTMLElement>('[data-lu]');
   if (root) init(root);
@@ -1845,8 +1848,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         `${S.pvTrial}: ${trial === 'yes' ? S.pvYes : S.pvLater}`,
       ];
       if (pkg) {
-        const included = pkg === 'party' ? 5 : 1;
-        const est = packagePrices[pkg] + Math.max(0, party - included) * 70;
+        const est = estimate(packagePrices[pkg], pkg, party);
         lines.push(`${S.pvEst}: ${fill(t.common.from, { n: est })}`);
       }
       if (notes) lines.push('', notes);
