@@ -135,26 +135,26 @@ const label = (c: Cover) => (c === 'bride' ? s.cover.bride : c === 'party' ? s.c
 
 <style is:global>
   .lu .cp { margin-top: clamp(40px, 6vw, 72px); }
-  .lu .cp__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 14.5px; }
+  .lu .cp__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 14.5px; }
   .lu .cp__table th, .lu .cp__table td { padding: 12px 10px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
   .lu .cp__table tbody tr:last-child th, .lu .cp__table tbody tr:last-child td { border-bottom: 0; }
-  .lu .cp__table thead th { padding-block: 16px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.15rem; color: var(--plum); background: var(--pearl-2); }
-  .lu .cp__table tbody th[scope='row'] { width: 38%; text-align: start; font-weight: 400; color: var(--ink); }
-  .lu .cp__table td { color: var(--plum); font-weight: 500; }
-  .lu .cp__table td .lu-ico { display: inline-block; vertical-align: middle; color: var(--plum); }
+  .lu .cp__table thead th { padding-block: 16px; font-family: var(--fd); font-weight: var(--fdw); font-size: 1.15rem; color: var(--accent); background: var(--surface-3); }
+  .lu .cp__table tbody th[scope='row'] { width: 38%; text-align: start; font-weight: 400; color: var(--text); }
+  .lu .cp__table td { color: var(--accent); font-weight: 500; }
+  .lu .cp__table td .lu-ico { display: inline-block; vertical-align: middle; color: var(--accent); }
   .lu .cp__nolabel { font-size: 12.5px; }
   .lu .cp__table td.cp__no { color: var(--mute); font-weight: 400; }
   .lu .cp__table td small { font-size: 12px; font-weight: 400; color: var(--mute); }
   .lu .cp__price th, .lu .cp__price td { background: var(--blush-2); }
-  .lu .cp__price td strong { font-family: var(--fd); font-size: 1.45rem; font-weight: 600; color: var(--plum); }
+  .lu .cp__price td strong { font-family: var(--fd); font-size: 1.45rem; font-weight: 600; color: var(--accent); }
   .lu .cp__count { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(24px, 4vw, 56px); align-items: start; margin-top: clamp(48px, 7vw, 88px); }
   .lu .cp__intro p:last-child { margin-top: 10px; color: var(--mute); max-width: 52ch; }
   .lu .cp__picker { display: grid; gap: 10px; }
-  .lu .cp__msg { min-height: 1.6em; font-weight: 500; color: var(--plum); }
+  .lu .cp__msg { min-height: 1.6em; font-weight: 500; color: var(--accent); }
   .lu .cp__steps { grid-column: 1 / -1; display: grid; gap: 0; margin-top: 8px; }
   .lu .cp__step { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto; gap: 4px 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); }
   .lu .cp__step time { font-size: 14px; color: var(--mute); }
-  .lu .cp__step p { color: var(--ink); }
+  .lu .cp__step p { color: var(--text); }
   .lu .cp__step--past p { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line-2); }
   .lu .cp__tag { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--champ-ink); white-space: nowrap; }
   .lu:lang(ar) .cp__tag { letter-spacing: 0; font-size: 13px; }

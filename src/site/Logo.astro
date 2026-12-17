@@ -55,6 +55,8 @@ const sub = isAr ? 'بيوتي لاونج' : 'Beauty Lounge';
     white-space: nowrap;
   }
   .lu-brandlogo.is-light { color: #fbf6f1; }
+  :global(.lu[data-theme='evening'] .lu-head) .lu-brandlogo:not(.is-light) { color: #f4e6dc; }
+  :global(.lu[data-theme='evening'] .lu-head) .lu-brandlogo__sub { color: #e2c08c; }
   .lu-brandlogo.is-light .lu-brandlogo__sub { color: #d6b47e; }
   .lu-brandlogo.is-ar .lu-brandlogo__name {
     font-family: 'El Messiri', 'Cormorant Garamond', serif;
