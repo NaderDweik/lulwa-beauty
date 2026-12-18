@@ -28,6 +28,7 @@ export const meta: DemoMeta = {
       'Hair and skin quiz that builds a ready service basket',
       'Shade studio: try hair and nail colours on an illustrated look',
       'Bridal package comparison with a countdown plan to the wedding day',
+      'Aftercare routine per service with day-by-day reminders',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -39,12 +40,13 @@ export const meta: DemoMeta = {
       'اختبار للشعر والبشرة يكوّن سلّة خدمات جاهزة',
       'استوديو الألوان: جرّبي صبغة الشعر والأظافر على إطلالة مرسومة',
       'مقارنة باقات العروس مع خطة عدّ تنازلي حتى يوم العرس',
+      'روتين عناية بعد كل خدمة مع تذكيرات يوماً بيوم',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
