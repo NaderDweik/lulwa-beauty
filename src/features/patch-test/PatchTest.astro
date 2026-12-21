@@ -1,0 +1,117 @@
+---
+import { content, type ServiceId } from '../../site/content';
+import { patchIds } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const svc = content[lang].svc;
+---
+
+<section class="lu-wrap pt" id="lu-patch" aria-labelledby="lu-h-patch" data-pt data-lang={lang} tabindex="-1">
+  <div class="lu-sechead pt__head" data-sr>
+    <div>
+      <p class="lu-kicker">{s.kicker}</p>
+      <h2 class="lu-h2" id="lu-h-patch">{s.title}</h2>
+    </div>
+    <p class="lu-sechead__aside">{s.lead}</p>
+  </div>
+
+  <form class="lu-form pt__form" novalidate data-pt-form>
+    <fieldset class="lu-field lu-fieldset">
+      <legend>{s.legend}</legend>
+      <div class="lu-checks">
+        {patchIds.map((id: ServiceId) => (
+          <label class="lu-check">
+            <input type="checkbox" name="svc" value={id} />
+            <span>{svc[id].name}</span>
+          </label>
+        ))}
+      </div>
+      <p class="lu-err" data-pt-err="svc" hidden></p>
+    </fieldset>
+
+    <div class="lu-row2">
+      <div class="lu-field">
+        <label for="lu-pt-appt">{s.appt}</label>
+        <input id="lu-pt-appt" name="appt" type="date" required aria-describedby="lu-pt-appt-h lu-pt-appt-e" data-pt-appt />
+        <p class="lu-hint" id="lu-pt-appt-h">{s.apptHint}</p>
+        <p class="lu-err" id="lu-pt-appt-e" data-pt-err="appt" hidden></p>
+      </div>
+      <div class="lu-field">
+        <label for="lu-pt-last">{s.last}</label>
+        <input id="lu-pt-last" name="last" type="date" aria-describedby="lu-pt-last-h lu-pt-last-e" data-pt-last />
+        <p class="lu-hint" id="lu-pt-last-h">{s.lastHint}</p>
+        <p class="lu-err" id="lu-pt-last-e" data-pt-err="last" hidden></p>
+      </div>
+    </div>
+  </form>
+
+  <div class="pt__result">
+    <p class="pt__msg" aria-live="polite" data-pt-msg></p>
+    <p class="lu-note">{s.note}</p>
+    <p><a class="lu-btn lu-btn--line" href="#/book">{s.book}</a></p>
+  </div>
+</section>
+
+<script>
+  import type { ServiceId } from '../../site/content';
+  import { localISO } from '../../site/dates';
+  import { checkPatch, type PatchStatus } from './logic';
+  import { strings } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-pt]');
+  const form = root?.querySelector<HTMLFormElement>('[data-pt-form]');
+  const msg = root?.querySelector<HTMLElement>('[data-pt-msg]');
+  const appt = root?.querySelector<HTMLInputElement>('[data-pt-appt]');
+  const last = root?.querySelector<HTMLInputElement>('[data-pt-last]');
+  if (root && form && msg && appt && last) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    type Field = 'svc' | 'appt' | 'last';
+    const fieldErr: Partial<Record<PatchStatus, [Field, string]>> = {
+      pick: ['svc', s.errPick],
+      badAppt: ['appt', s.errAppt],
+      past: ['appt', s.errPast],
+      badTest: ['last', s.errTest],
+    };
+    const setErr = (field: Field, text: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-pt-err="${field}"]`);
+      if (el) {
+        el.textContent = text;
+        el.hidden = !text;
+      }
+    };
+
+    const render = () => {
+      const chosen = [...form.querySelectorAll<HTMLInputElement>('input[name="svc"]:checked')].map((i) => i.value as ServiceId);
+      const status = checkPatch(chosen, appt.value, last.value, localISO(new Date()));
+      const bad = fieldErr[status];
+      setErr('svc', bad?.[0] === 'svc' ? bad[1] : '');
+      setErr('appt', bad?.[0] === 'appt' ? bad[1] : '');
+      setErr('last', bad?.[0] === 'last' ? bad[1] : '');
+      appt.setAttribute('aria-invalid', String(bad?.[0] === 'appt'));
+      last.setAttribute('aria-invalid', String(bad?.[0] === 'last'));
+      if (bad) {
+        msg.textContent = s.fix;
+        msg.dataset.tone = 'warn';
+      } else {
+        msg.textContent = s.status[status as keyof typeof s.status];
+        msg.dataset.tone = status === 'ok' || status === 'none' ? 'ok' : 'warn';
+      }
+    };
+    form.addEventListener('input', render);
+    form.addEventListener('change', render);
+  }
+</script>
+
+<style>
+  .pt__form { margin-top: clamp(24px, 4vw, 40px); display: grid; gap: 18px; max-width: 760px; }
+  .pt__result { margin-top: 22px; max-width: 760px; }
+  .pt__result .lu-btn { margin-top: 18px; }
+  .pt__msg { margin: 0; min-height: 3em; padding: 14px 18px; border-inline-start: 3px solid var(--champ); background: var(--surface); color: var(--ink); font-size: 15px; line-height: 1.6; }
+  .pt__msg[data-tone='warn'] { border-inline-start-color: var(--accent); }
+  .pt__msg:empty { display: none; }
+  @media (prefers-reduced-motion: reduce) { .pt * { transition: none !important; } }
+</style>
