@@ -1,0 +1,222 @@
+---
+import { content, sequence, type ServiceId } from '../../site/content';
+import { MAX_GROUP } from './logic';
+import { strings } from './strings';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const t = content[lang];
+const fillN = (tpl: string, n: number) => tpl.replace(/\{(n|max)\}/, String(n));
+const people = Array.from({ length: MAX_GROUP }, (_, i) => i);
+---
+
+<section class="lu-view gp" data-view="group" aria-labelledby="lu-h-group" data-gp data-lang={lang} hidden>
+  <header class="lu-wrap lu-phead">
+    <p class="lu-kicker">{s.kicker}</p>
+    <h1 class="lu-ptitle" id="lu-h-group" tabindex="-1">{s.title}</h1>
+    <p class="lu-lede">{s.lead}</p>
+  </header>
+
+  <div class="lu-wrap gp__body">
+    <form class="lu-form gp__form" novalidate data-gp-form>
+      <div class="lu-row2">
+        <div class="lu-field">
+          <label for="lu-gp-date">{s.date}</label>
+          <input id="lu-gp-date" name="date" type="date" aria-describedby="lu-gp-date-h" data-gp-date />
+          <p class="lu-hint" id="lu-gp-date-h">{s.dateHint}</p>
+        </div>
+        <div class="lu-field">
+          <label for="lu-gp-start">{s.start}</label>
+          <select id="lu-gp-start" name="start" disabled data-gp-start></select>
+        </div>
+      </div>
+
+      <div class="lu-field">
+        <label for="lu-gp-len">{s.length}</label>
+        <select id="lu-gp-len" name="len" data-gp-len>
+          {(['short', 'medium', 'long'] as const).map((l) => (
+            <option value={l} selected={l === 'medium'}>{s.lengthOpts[l]}</option>
+          ))}
+        </select>
+      </div>
+
+      {people.map((i) => (
+        <fieldset class="lu-field lu-fieldset gp__person" data-gp-member hidden={i > 1}>
+          <legend>{fillN(s.friend, i + 1)}</legend>
+          <div class="lu-field">
+            <label for={`lu-gp-name-${i}`}>{s.name}</label>
+            <input id={`lu-gp-name-${i}`} type="text" maxlength="30" autocomplete="off" placeholder={fillN(s.namePh, i + 1)} data-gp-name />
+          </div>
+          <div class="lu-field lu-fieldset">
+            <span class="gp__label" aria-hidden="true">{s.services}</span>
+            <div class="lu-checks">
+              {sequence.map((id: ServiceId) => (
+                <label class="lu-check">
+                  <input type="checkbox" name={`svc-${i}`} value={id} />
+                  <span>{t.svc[id].name}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+          {i > 0 && (
+            <button type="button" class="lu-btn lu-btn--line gp__remove" data-gp-remove>{s.remove}</button>
+          )}
+        </fieldset>
+      ))}
+
+      <div class="gp__add">
+        <button type="button" class="lu-btn lu-btn--plum" data-gp-add>{s.add}</button>
+        <p class="lu-hint" data-gp-full hidden>{fillN(s.full, MAX_GROUP)}</p>
+      </div>
+    </form>
+
+    <div class="gp__result">
+      <p class="gp__msg" aria-live="polite" data-gp-msg></p>
+      <ol class="gp__plan" data-gp-plan hidden></ol>
+      <p class="lu-note">{s.note}</p>
+      <p><a class="lu-btn lu-btn--line" href="#/book">{s.book}</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { content, fmtPrice, fmtTime, sequence, type Length, type ServiceId, type StylistId } from '../../site/content';
+  import { dayNumber, localISO, weekdayOf } from '../../site/dates';
+  import { MAX_GROUP, cleanName, checkGroup, startOptions, type Member } from './logic';
+  import { strings } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-gp]');
+  const form = root?.querySelector<HTMLFormElement>('[data-gp-form]');
+  const date = root?.querySelector<HTMLInputElement>('[data-gp-date]');
+  const start = root?.querySelector<HTMLSelectElement>('[data-gp-start]');
+  const len = root?.querySelector<HTMLSelectElement>('[data-gp-len]');
+  const msg = root?.querySelector<HTMLElement>('[data-gp-msg]');
+  const plan = root?.querySelector<HTMLElement>('[data-gp-plan]');
+  const add = root?.querySelector<HTMLButtonElement>('[data-gp-add]');
+  const full = root?.querySelector<HTMLElement>('[data-gp-full]');
+  if (root && form && date && start && len && msg && plan && add && full) {
+    const lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const t = content[lang];
+    const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+    const blocks = [...form.querySelectorAll<HTMLFieldSetElement>('[data-gp-member]')];
+    const stylistName = (id: StylistId) => t.team.list.find((x) => x.id === id)?.name ?? id;
+    const shownCount = () => blocks.filter((b) => !b.hidden).length;
+
+    const readMembers = (): Member[] =>
+      blocks.flatMap((b, i) => {
+        if (b.hidden) return [];
+        const name = cleanName(b.querySelector<HTMLInputElement>('[data-gp-name]')?.value) || fill(s.friend, { n: i + 1 });
+        const services = [...b.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map((c) => c.value as ServiceId);
+        return [{ name, services }];
+      });
+
+    /** Start times follow the chosen day: closed days have none. */
+    const fillStart = () => {
+      const d = dayNumber(date.value);
+      const opts = d === null ? [] : startOptions(weekdayOf(d));
+      const keep = start.value;
+      start.replaceChildren(...(opts.length ? opts.map((m) => new Option(fmtTime(lang, m), String(m))) : [new Option(s.startPh, '')]));
+      start.disabled = opts.length === 0;
+      if (opts.length) start.value = opts.map(String).includes(keep) ? keep : String(opts[0]);
+    };
+
+    const render = () => {
+      const now = new Date();
+      const res = checkGroup({
+        members: readMembers(),
+        day: dayNumber(date.value),
+        today: dayNumber(localISO(now)) ?? 0,
+        start: start.value === '' ? null : Number(start.value),
+        nowMin: now.getHours() * 60 + now.getMinutes(),
+        length: len.value as Length,
+      });
+      if (res.status === 'ok') {
+        msg.textContent = fill(s.status.ok, { end: fmtTime(lang, res.end!), total: fmtPrice(lang, res.total) });
+      } else if (res.status === 'nofit') {
+        msg.textContent = fill(s.status.nofit, { names: res.late.join(s.sep) });
+      } else {
+        msg.textContent = s.status[res.status];
+      }
+      msg.dataset.tone = res.status === 'ok' ? 'ok' : 'warn';
+
+      plan.hidden = res.status !== 'ok';
+      plan.replaceChildren(...(res.status === 'ok' ? res.plans : []).map((p) => {
+        const li = document.createElement('li');
+        li.className = 'gp__who';
+        const name = document.createElement('p');
+        name.className = 'gp__name';
+        name.textContent = p.name;
+        const list = document.createElement('ul');
+        for (const slot of p.slots ?? []) {
+          const item = document.createElement('li');
+          item.textContent = `${t.svc[slot.id].name} · ${fmtTime(lang, slot.start)} · ${stylistName(slot.who)}`;
+          list.append(item);
+        }
+        const end = document.createElement('p');
+        end.className = 'gp__end';
+        end.textContent = fill(s.planEnd, { end: fmtTime(lang, p.end), price: fmtPrice(lang, p.price) });
+        li.append(name, list, end);
+        return li;
+      }));
+    };
+
+    const syncAdd = () => {
+      const max = shownCount() >= MAX_GROUP;
+      add.disabled = max;
+      full.hidden = !max;
+    };
+
+    form.addEventListener('input', (e) => {
+      if (e.target === date) fillStart();
+      render();
+    });
+    form.addEventListener('change', (e) => {
+      if (e.target === date) fillStart();
+      render();
+    });
+    add.addEventListener('click', () => {
+      const next = blocks.find((b) => b.hidden);
+      if (next) {
+        next.hidden = false;
+        next.querySelector<HTMLInputElement>('input')?.focus();
+      }
+      syncAdd();
+      render();
+    });
+    blocks.forEach((b) => {
+      b.querySelector<HTMLButtonElement>('[data-gp-remove]')?.addEventListener('click', () => {
+        b.querySelectorAll<HTMLInputElement>('input').forEach((i) => {
+          if (i.type === 'checkbox') i.checked = false;
+          else i.value = '';
+        });
+        b.hidden = true;
+        syncAdd();
+        render();
+        add.focus();
+      });
+    });
+    fillStart();
+    syncAdd();
+  }
+</script>
+
+<style>
+  .gp__body { margin-top: clamp(24px, 4vw, 40px); display: grid; gap: 24px; }
+  .gp__form { display: grid; gap: 18px; max-width: 820px; }
+  .gp__person { display: grid; gap: 14px; margin: 0; padding: 18px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--surface); }
+  .gp__label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--accent); }
+  .gp__remove { justify-self: start; }
+  .gp__add { display: grid; gap: 6px; justify-items: start; }
+  .gp__result { max-width: 820px; }
+  .gp__msg { margin: 0; min-height: 3em; padding: 14px 18px; border-inline-start: 3px solid var(--champ); background: var(--surface); color: var(--ink); font-size: 15px; line-height: 1.6; }
+  .gp__msg[data-tone='warn'] { border-inline-start-color: var(--accent); }
+  .gp__msg:empty { display: none; }
+  .gp__plan { display: grid; gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .gp__who { padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface); }
+  .gp__name { margin: 0 0 6px; font-family: var(--fd); font-size: 20px; color: var(--accent); }
+  .gp__who ul { margin: 0 0 8px; padding: 0 1.2em; font-size: 14.5px; line-height: 1.7; }
+  .gp__end { margin: 0; font-size: 14px; color: var(--mute); }
+  .gp__result .lu-btn { margin-top: 18px; }
+</style>
