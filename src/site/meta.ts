@@ -32,6 +32,7 @@ export const meta: DemoMeta = {
       'Look board: save looks with notes for your stylist, and print it',
       'Patch-test check: warns when colour or lashes need one first',
       'Group visit planner: friends, services, parallel stylists, finish time',
+      'Refresh planner: roots, gel and brows due dates from your last visit',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -47,12 +48,13 @@ export const meta: DemoMeta = {
       'لوحة إطلالات: احفظي الإطلالات مع ملاحظات للمصففة، واطبعيها',
       'فحص اختبار الحساسية: ينبّه إلى الاختبار قبل الصبغة أو الرموش',
       'مخطط الزيارة الجماعية: الصديقات والخدمات والمصففات معاً ووقت الانتهاء',
+      'مخطط التجديد: مواعيد الجذور والأظافر الجل والحواجب من آخر زيارة',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
