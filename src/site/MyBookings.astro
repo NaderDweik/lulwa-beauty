@@ -1,6 +1,7 @@
 ---
 import { content, type Lang } from './content';
 import Icon from './Icon.astro';
+import { strings as refresh } from '../features/refresh-planner/strings';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -13,6 +14,7 @@ const M = content[lang].my;
       <p class="lu-kicker">{M.kicker}</p>
       <h1 class="lu-h2" id="lu-h-my" tabindex="-1">{M.title}</h1>
       <p class="lu-lede">{M.intro}</p>
+      <p class="lu-note"><a class="lu-link" href="#/refresh">{refresh[lang].footer}</a></p>
     </div>
 
     <div class="lu-mine__points">
