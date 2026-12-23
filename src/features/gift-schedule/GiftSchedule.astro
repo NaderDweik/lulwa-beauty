@@ -1,0 +1,293 @@
+---
+import type { Lang } from '../../site/content';
+import GiftCard from './GiftCard.astro';
+import { strings } from './strings';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<div class="lu-wrap gs" id="lu-gs" tabindex="-1" data-gs data-lang={lang}>
+  <section class="gs__panel" aria-labelledby="lu-h-gs">
+    <h2 class="lu-h2" id="lu-h-gs" tabindex="-1">{s.listTitle}</h2>
+    <p class="lu-note">{s.demo}</p>
+    <p class="gs__empty" data-gs-empty>{s.listEmpty}</p>
+    <p class="gs__editing" data-gs-editing hidden>{s.editing}</p>
+    <ul class="gs__list" aria-label={s.shown} data-gs-list></ul>
+  </section>
+  <div class="gs-sheet" data-gs-sheet hidden aria-label={s.sheetLabel}>
+    <GiftCard lang={lang} sheet />
+  </div>
+</div>
+
+<style is:global>
+  .gs { padding-bottom: clamp(56px, 8vw, 104px); scroll-margin-top: calc(var(--head-h) + 16px); }
+  .gs:focus { outline: none; }
+  .gs__panel { display: grid; gap: 16px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--line-2); border-radius: 22px; background: var(--surface); }
+  .gs__panel > h2 { margin: 0; }
+  .gs__panel > h2:focus-visible { outline: 2px solid var(--plum-3); outline-offset: 4px; border-radius: 6px; }
+  .gs__empty, .gs__editing { margin: 0; color: var(--mute); font-size: 15px; line-height: 1.6; }
+  .gs__editing { color: var(--ink); }
+  .gs__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .gs__list:empty { display: none; }
+  .gs__item { display: grid; gap: 8px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--surface-2, var(--surface)); }
+  .gs__who { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.5; }
+  .gs__who strong { font-weight: 600; }
+  .gs__when, .gs__state { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.6; }
+  .gs__state { color: var(--ink); }
+  .gs__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .gs__btn { min-height: 44px; }
+  .gs__btn:focus-visible { outline: 2px solid var(--plum-3); outline-offset: 3px; }
+
+  .lu-gsched { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 8px; }
+  .lu-gsched .lu-hint { margin: 0; }
+  .gs-sheet { margin-top: 24px; max-width: 360px; }
+  .gs-sheet .lu-gcard { margin: 0; }
+
+  @media print {
+    html, body, .lu, .lu-main { background: #fff !important; color: #000 !important; }
+    body * { visibility: hidden !important; }
+    /* Out of the layout, not just invisible: a hidden page still keeps its height and prints as blank pages. */
+    .gs-keep > :not(.gs-keep):not(.gs-print) { display: none !important; }
+    html:has(.gs-print), body:has(.gs-print) { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+    /* Printing the page: the preview card alone. A scheduled card printed from the list sets gs-sheet-print on body. */
+    body:not(.gs-sheet-print) [data-lu-gcard], body:not(.gs-sheet-print) [data-lu-gcard] *,
+    .gs-print, .gs-print * { visibility: visible !important; }
+    body:not(.gs-sheet-print) [data-lu-gcard], .gs-print { position: absolute !important; inset: 0 auto auto 0 !important; width: 100% !important; max-width: 360px !important; margin: 0 !important; }
+  }
+</style>
+
+<script>
+  import { content, type Lang } from '../../site/content';
+  import { DAY_MS, dayNumber, isoOfDay, localISO } from '../../site/dates';
+  import {
+    FIELD_NAMES, MAX_SAVED, STORE_KEY, addCard, cardErrors, cardText, dueState, fieldsOf, newId, parseSaved,
+    readDelivery, removeCard, updateCard, yearAhead, type CardFields, type ScheduledCard,
+  } from './logic';
+  import { paintCard, printNode } from './paint';
+  import { strings } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-gs]');
+  const form = document.querySelector<HTMLFormElement>('[data-lu-gform]');
+  if (root && form) {
+    const lang: Lang = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const G = content[lang].gift;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+    // UTC formatting of a day number: the calendar day is never shifted by the timezone. Digits stay Latin.
+    const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const dateText = (day: number) => fmt.format(new Date(day * DAY_MS));
+    // Today is read when used, so a page left open past midnight still gives the right minimum.
+    const today = () => dayNumber(localISO(new Date())) ?? 0;
+
+    const q = <T extends HTMLElement = HTMLElement>(sel: string, el: ParentNode = document) => el.querySelector<T>(sel);
+    const preview = q<HTMLElement>('[data-lu-gcard]');
+    const printBtn = q<HTMLButtonElement>('[data-lu-gprint]');
+    const schedBtn = q<HTMLButtonElement>('[data-lu-gsched]');
+    const dateIn = q<HTMLInputElement>('[data-lu-gwhen]');
+    const whenErr = q<HTMLElement>('[data-gs-err="when"]');
+    const msgEl = q<HTMLElement>('[data-gs-msg]');
+    const items = q<HTMLUListElement>('[data-gs-list]', root);
+    const empty = q<HTMLElement>('[data-gs-empty]', root);
+    const editNote = q<HTMLElement>('[data-gs-editing]', root);
+    const heading = q<HTMLElement>('#lu-h-gs', root);
+    const sheet = q<HTMLElement>('[data-gs-sheet]', root);
+    const sheetCard = q<HTMLElement>('[data-gs-sheet-card]', root);
+    const defaults = { to: G.cardDefaultTo, from: G.cardDefaultFrom, msg: G.messagePh };
+
+    const readForm = (): CardFields => {
+      const fd = new FormData(form);
+      return fieldsOf((k) => {
+        const v = fd.get(k);
+        return typeof v === 'string' ? v : null;
+      });
+    };
+    const say = (text: string) => {
+      if (msgEl) msgEl.textContent = text;
+    };
+    const showErr = (el: HTMLElement | null, text: string) => {
+      if (!el) return;
+      el.textContent = text;
+      el.hidden = !text;
+    };
+    const setBounds = (now: number) => {
+      if (!dateIn) return;
+      dateIn.min = isoOfDay(now);
+      dateIn.max = isoOfDay(yearAhead(now));
+    };
+
+    // The saved list, read from this device. Guarded: storage can throw or hold junk.
+    let list: ScheduledCard[] = [];
+    try {
+      list = parseSaved(window.localStorage.getItem(STORE_KEY));
+    } catch {
+      list = [];
+    }
+    const store = (next: ScheduledCard[]) => {
+      try {
+        window.localStorage.setItem(STORE_KEY, JSON.stringify(next));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    let editing: string | null = null;
+    const setEditing = (id: string | null) => {
+      editing = id;
+      if (schedBtn) schedBtn.textContent = id ? s.update : s.schedule;
+      if (editNote) editNote.hidden = !id;
+    };
+
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text) n.textContent = text;
+      return n;
+    };
+    const button = (label: string, who: string, fn: () => void) => {
+      const b = el('button', 'lu-btn lu-btn--line gs__btn', label);
+      b.type = 'button';
+      b.setAttribute('aria-label', `${label}: ${who}`);
+      b.addEventListener('click', fn);
+      return b;
+    };
+
+    const item = (c: ScheduledCard, now: number) => {
+      const v = cardText(c.fields, lang);
+      const day = dayNumber(c.day) ?? now;
+      const st = dueState(day, now);
+      const li = el('li', 'gs__item');
+      li.dataset.id = c.id;
+      const who = el('p', 'gs__who');
+      who.append(el('strong', '', v.to), document.createTextNode(` · ${[v.value, v.svc].filter(Boolean).join(' · ')}`));
+      li.append(who, el('p', 'gs__when', fill(s.arrives, { date: dateText(day) })));
+      if (st !== 'upcoming') li.append(el('p', 'gs__state', st === 'today' ? s.dueToday : s.passed));
+      const acts = el('div', 'gs__acts');
+      acts.append(
+        button(s.edit, v.to, () => onEdit(c)),
+        button(s.print, v.to, () => onPrint(c)),
+        button(s.cancel, v.to, () => onCancel(c)),
+      );
+      li.append(acts);
+      return li;
+    };
+
+    const render = () => {
+      if (!items) return;
+      const now = today();
+      items.replaceChildren(...list.map((c) => item(c, now)));
+      if (empty) empty.hidden = list.length > 0;
+    };
+
+    const onSchedule = () => {
+      const f = readForm();
+      const now = today();
+      setBounds(now);
+      const cardErr = cardErrors(f);
+      const del = readDelivery(f.when, now);
+      const dateMsg =
+        del.error === 'empty' ? s.errDate : del.error === 'bad' ? s.errBad : del.error === 'past' ? s.errPast : del.error === 'far' ? s.errFar : '';
+      showErr(whenErr, dateMsg);
+      dateIn?.setAttribute('aria-invalid', String(dateMsg !== ''));
+      const field: Record<'amount' | 'to' | 'phone', [string, string]> = {
+        amount: ['amount', G.errAmount],
+        to: ['to', G.errTo],
+        phone: ['gphone', G.errPhone],
+      };
+      for (const k of ['amount', 'to', 'phone'] as const) {
+        showErr(q<HTMLElement>(`[data-lu-err="${field[k][0]}"]`), cardErr.includes(k) ? field[k][1] : '');
+      }
+      if (cardErr.length || del.error !== null) {
+        const first = cardErr[0];
+        const target = first === 'amount' ? '#lu-g-custom' : first === 'to' ? '#lu-g-to' : first === 'phone' ? '#lu-g-phone' : null;
+        (target ? q<HTMLElement>(target) : dateIn)?.focus();
+        say('');
+        return;
+      }
+      const day = readDelivery(f.when, now).day as number;
+      const dayIso = isoOfDay(day);
+      const fields: CardFields = { ...f, when: dayIso };
+      let next: ScheduledCard[];
+      let note: string;
+      if (editing && list.some((c) => c.id === editing)) {
+        next = updateCard(list, editing, dayIso, fields);
+        note = fill(s.updated, { date: dateText(day) });
+      } else {
+        if (list.length >= MAX_SAVED) {
+          say(fill(s.full, { n: MAX_SAVED }));
+          return;
+        }
+        next = addCard(list, { id: newId(), day: dayIso, fields });
+        note = fill(s.scheduled, { date: dateText(day) });
+      }
+      if (!store(next)) {
+        say(s.saveFail);
+        return;
+      }
+      list = next;
+      setEditing(null);
+      render();
+      say(note);
+    };
+
+    const onEdit = (c: ScheduledCard) => {
+      for (const k of FIELD_NAMES) {
+        const v = c.fields[k] ?? '';
+        const radios = form.querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${k}"]`);
+        if (radios.length) {
+          radios.forEach((r) => (r.checked = r.value === v));
+          continue;
+        }
+        const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${k}"]`);
+        if (field) field.value = v;
+      }
+      setEditing(c.id);
+      ['amount', 'to', 'gphone'].forEach((k) => showErr(q<HTMLElement>(`[data-lu-err="${k}"]`), ''));
+      showErr(whenErr, '');
+      // Let the preview and the saved draft follow the restored values.
+      form.dispatchEvent(new Event('change', { bubbles: true }));
+      say('');
+      form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      q<HTMLElement>('#lu-g-to')?.focus({ preventScroll: true });
+    };
+
+    const onPrint = (c: ScheduledCard) => {
+      if (!sheet || !sheetCard) return;
+      paintCard(sheetCard, cardText(c.fields, lang), defaults);
+      printNode(sheet, true);
+    };
+
+    const onCancel = (c: ScheduledCard) => {
+      const next = removeCard(list, c.id);
+      if (!store(next)) {
+        say(s.saveFail);
+        return;
+      }
+      list = next;
+      if (editing === c.id) setEditing(null);
+      render();
+      say(fill(s.cancelled, { to: c.fields.to.trim() }));
+      heading?.focus({ preventScroll: true });
+    };
+
+    schedBtn?.addEventListener('click', onSchedule);
+    printBtn?.addEventListener('click', () => {
+      if (preview) printNode(preview);
+    });
+    dateIn?.addEventListener('focus', () => setBounds(today()));
+    form.addEventListener('reset', () => {
+      setEditing(null);
+      say('');
+      showErr(whenErr, '');
+    });
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#/gift')) render();
+    });
+    setBounds(today());
+    setEditing(null);
+    render();
+  }
+</script>
