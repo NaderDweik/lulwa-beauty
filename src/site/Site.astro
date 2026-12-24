@@ -49,6 +49,8 @@ import { strings as group } from '../features/group-booking/strings';
 import GiftCard from '../features/gift-schedule/GiftCard.astro';
 import GiftSchedule from '../features/gift-schedule/GiftSchedule.astro';
 import { strings as gsched } from '../features/gift-schedule/strings';
+import QuickSearch from '../features/quick-search/QuickSearch.astro';
+import { strings as qs } from '../features/quick-search/strings';
 import RefreshPlanner from '../features/refresh-planner/RefreshPlanner.astro';
 import { strings as refresh } from '../features/refresh-planner/strings';
 import { strings as patch } from '../features/patch-test/strings';
@@ -280,7 +282,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
         </div>
         <ul class="lu-looks" data-lu-looks>
           {lookbook.map((l, i) => (
-            <li class:list={['lu-lookitem', i === 0 && 'lu-lookitem--tall', i === 5 && 'lu-lookitem--tall']} data-cat={l.cat} data-sr>
+            <li class:list={['lu-lookitem', i === 0 && 'lu-lookitem--tall', i === 5 && 'lu-lookitem--tall']} id={`lu-look-${l.kind}`} tabindex="-1" data-cat={l.cat} data-sr>
               <figure>
                 <div class="lu-lookitem__art"><Look lang={lang} kind={l.kind} uid={`lu-lb-${l.kind}`} label={H.looks[l.kind]} /></div>
                 <button type="button" class="lb__save" data-board-save={l.kind} aria-pressed="false">
@@ -921,6 +923,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     <RefreshPlanner lang={lang} />
     <MyBookings lang={lang} />
     <NotFound lang={lang} />
+    <QuickSearch lang={lang} />
   </main>
 
   <!-- floating basket bar -->
@@ -987,6 +990,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       <div class="lu-foot__bar">
         <p>{t.footer.rights}</p>
         <ThemeToggle lang={lang} />
+        <button type="button" class="lu-foot__top" data-qs-open aria-keyshortcuts="Control+K Meta+K">{qs[lang].open}</button>
         <button type="button" class="lu-foot__top" data-lu-top>{t.footer.top}<Icon name="arrow" size={15} /></button>
       </div>
     </div>
@@ -2029,7 +2033,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       if (h === '' || h === '#' || h === '#/') return { view: 'home', params: new URLSearchParams() };
       if (!h.startsWith('#/')) return null;
       const [path, qs] = h.slice(2).split('?');
-      return { view: routes.includes(path) ? path : 'missing', params: new URLSearchParams(qs || '') };
+      const name = path === '' ? 'home' : path; // "#/?look=bob" is the home page with a query
+      return { view: routes.includes(name) ? name : 'missing', params: new URLSearchParams(qs || '') };
     };
     const enter = (view: HTMLElement, first: boolean) => {
       if (reduce) return;
@@ -2053,7 +2058,10 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
       const bridal = r.view === 'services' && r.params.get('s') === 'bridal';
       const jumpTo: Record<string, string> = { quiz: '#lu-quiz', studio: '#lu-studio', patch: '#lu-patch', bridal: '#lu-bridal' };
       const sKey = r.params.get('s') ?? '';
-      const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : r.view === 'gift' && sKey === 'scheduled' ? '#lu-gs' : null;
+      // #/home?look=<kind> goes to that look in the look book on the home page (search results use it).
+      const lookKey = r.view === 'home' ? (r.params.get('look') ?? '') : '';
+      const lookId = /^[a-z]+$/.test(lookKey) && $(`#lu-look-${lookKey}`) ? `#lu-look-${lookKey}` : null;
+      const jump = r.view === 'services' && Object.hasOwn(jumpTo, sKey) ? jumpTo[sKey] : r.view === 'gift' && sKey === 'scheduled' ? '#lu-gs' : lookId;
       const navId = bridal ? 'bridal' : r.view;
       $$('[data-lu-nav]').forEach((a) => {
         if (a.dataset.luNav === navId) a.setAttribute('aria-current', 'page');
@@ -2106,6 +2114,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
 
       const view = views.find((v) => v.dataset.view === r.view);
       if (jump) {
+        if (jump === lookId) $<HTMLButtonElement>('[data-lu-lookf="all"]')?.click(); // a filter may be hiding the look
         requestAnimationFrame(() => {
           const sec = $(jump);
           sec?.scrollIntoView({ behavior: first || reduce ? 'auto' : 'smooth', block: 'start' });
@@ -2543,6 +2552,8 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
 
   /* lookbook */
   .lu-lookbook { padding-block: clamp(56px, 8vw, 110px); }
+  .lu-lookitem { scroll-margin-top: calc(var(--head-h) + 16px); }
+  .lu-lookitem:focus { outline: none; }
   .lu-looks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(190px, 22vw, 290px); grid-auto-flow: dense; gap: clamp(10px, 1.6vw, 18px); }
   .lu-lookitem figure { position: relative; height: 100%; }
   .lu-lookitem__art { overflow: hidden; height: 100%; border-radius: 20px; background: var(--surface-3); }
