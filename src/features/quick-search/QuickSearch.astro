@@ -1,0 +1,168 @@
+---
+import type { Lang } from '../../site/content';
+import { strings } from './strings';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<dialog class="qs" data-qs data-lang={lang} aria-labelledby="qs-title">
+  <div class="qs__box">
+    <div class="qs__head">
+      <h2 class="qs__title" id="qs-title">{s.title}</h2>
+      <button type="button" class="lu-btn lu-btn--ghost lu-btn--sm" data-qs-close>{s.close}</button>
+    </div>
+    <div class="lu-field">
+      <label for="qs-input">{s.label}</label>
+      <input id="qs-input" type="search" role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list" autocomplete="off" enterkeyhint="go" spellcheck="false" placeholder={s.placeholder} data-qs-input />
+    </div>
+    <p class="qs__status" aria-live="polite" data-qs-status>{s.prompt}</p>
+    <ul class="qs__list" id="qs-list" role="listbox" aria-label={s.list} data-qs-list></ul>
+    <p class="qs__hint">{s.hint}</p>
+  </div>
+</dialog>
+
+<style is:global>
+  .qs { width: min(560px, calc(100vw - 24px)); max-height: min(680px, calc(100dvh - 32px)); padding: 0; border: 1px solid var(--line-2); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 40px 80px -30px rgba(46, 18, 38, 0.55); overflow: hidden; }
+  .qs[open] { display: flex; flex-direction: column; }
+  .qs::backdrop { background: rgba(46, 18, 38, 0.45); }
+  .qs__box { display: grid; gap: 14px; padding: 22px; overflow: auto; }
+  .qs__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .qs__title { margin: 0; font-size: 24px; font-weight: 500; }
+  .qs__title:focus-visible, .qs__list:focus-visible { outline: 2px solid var(--plum-3); outline-offset: 3px; }
+  .qs .lu-field input { font-size: 16px; }
+  .qs input[type='search']::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+  .qs__status, .qs__hint { margin: 0; color: var(--mute); font-size: 14px; line-height: 1.6; }
+  .qs__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .qs__list:empty { display: none; }
+  .qs__opt { display: grid; gap: 2px; min-height: 52px; padding: 10px 14px; border-radius: 14px; cursor: pointer; }
+  .qs__opt:hover { background: var(--surface-3); }
+  .qs__opt[aria-selected='true'] { background: var(--surface-3); box-shadow: inset 0 0 0 1.5px var(--plum-3); }
+  .qs__name { font-size: 16px; color: var(--ink); }
+  .qs__meta { font-size: 13.5px; color: var(--mute); }
+  .qs__kind { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+  @media (prefers-reduced-motion: no-preference) { .qs[open] { animation: qs-in 0.25s ease-out; } }
+  @keyframes qs-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+</style>
+
+<script>
+  import { buildIndex, search, type SearchItem } from './logic';
+  import { strings } from './strings';
+
+  const dlg = document.querySelector<HTMLDialogElement>('[data-qs]');
+  if (dlg) {
+    const lang = dlg.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = strings[lang];
+    const index = buildIndex(lang);
+    const input = dlg.querySelector<HTMLInputElement>('[data-qs-input]');
+    const list = dlg.querySelector<HTMLUListElement>('[data-qs-list]');
+    const status = dlg.querySelector<HTMLElement>('[data-qs-status]');
+    const fill = (tpl: string, v: Record<string, string | number>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+
+    let results: SearchItem[] = [];
+    let active = -1;
+    let opener: HTMLElement | null = null;
+    let navigating = false;
+
+    const setActive = (i: number) => {
+      active = i;
+      const opts = list?.querySelectorAll<HTMLElement>('[role="option"]') ?? [];
+      opts.forEach((o, n) => o.setAttribute('aria-selected', String(n === i)));
+      if (input) input.setAttribute('aria-activedescendant', i >= 0 ? `qs-o${i}` : '');
+      opts[i]?.scrollIntoView({ block: 'nearest' });
+    };
+
+    const render = () => {
+      if (!list || !input || !status) return;
+      const q = input.value;
+      results = search(q, index);
+      list.replaceChildren();
+      results.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.id = `qs-o${i}`;
+        li.className = 'qs__opt';
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', 'false');
+        const kind = document.createElement('span');
+        kind.className = 'qs__kind';
+        kind.textContent = s.kind[r.kind];
+        const name = document.createElement('span');
+        name.className = 'qs__name';
+        name.textContent = r.label;
+        const meta = document.createElement('span');
+        meta.className = 'qs__meta';
+        meta.textContent = r.sub;
+        li.append(kind, name, meta);
+        li.addEventListener('click', () => go(r));
+        list.append(li);
+      });
+      if (q.trim() === '') {
+        status.textContent = s.prompt;
+        input.setAttribute('aria-expanded', 'false');
+        setActive(-1);
+      } else if (results.length === 0) {
+        status.textContent = fill(s.none, { q: q.trim() });
+        input.setAttribute('aria-expanded', 'false');
+        setActive(-1);
+      } else {
+        status.textContent = fill(s.count, { n: results.length });
+        input.setAttribute('aria-expanded', 'true');
+        setActive(0);
+      }
+    };
+
+    // Going to a result closes the dialog without giving focus back to the opener: the page itself takes focus.
+    const go = (r: SearchItem) => {
+      navigating = true;
+      dlg.close();
+      // The same address again fires no hashchange, so ask the router to run it once more.
+      if (window.location.hash === r.href) window.dispatchEvent(new HashChangeEvent('hashchange'));
+      else window.location.hash = r.href;
+    };
+
+    const open = () => {
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (input) input.value = '';
+      dlg.showModal();
+      render();
+      input?.focus();
+    };
+
+    input?.addEventListener('input', render);
+    input?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (results.length === 0) return;
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        setActive((active + step + results.length) % results.length);
+      } else if (e.key === 'Escape') {
+        // A search field clears its text on Escape by default; Escape closes the dialog instead.
+        e.preventDefault();
+        dlg.close();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (results.length === 0) return;
+        go(results[active >= 0 ? active : 0]);
+      }
+    });
+    dlg.querySelector('[data-qs-close]')?.addEventListener('click', () => dlg.close());
+    // A click on the backdrop (the dialog box itself is the target) closes it too.
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', () => {
+      if (!navigating) opener?.focus({ preventScroll: true });
+      navigating = false;
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-qs-open]').forEach((b) => b.addEventListener('click', () => open()));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (dlg.open) dlg.close();
+        else open();
+      }
+    });
+  }
+</script>
