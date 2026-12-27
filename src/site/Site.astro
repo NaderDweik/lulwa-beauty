@@ -1,4 +1,5 @@
 ---
+import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import {
@@ -927,6 +928,7 @@ const q = (s: string) => (isAr ? `«${s}»` : `“${s}”`);
     <NotFound lang={lang} />
     <QuickSearch lang={lang} />
     <ComfortSettings lang={lang} />
+    <OfflineApp lang={lang} />
   </main>
 
   <!-- floating basket bar -->
