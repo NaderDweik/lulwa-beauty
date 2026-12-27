@@ -37,6 +37,7 @@ export const meta: DemoMeta = {
       'Refresh planner: roots, gel and brows due dates from your last visit',
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
       'Installable app that opens without a connection',
+      'Privacy centre: see, export, restore or delete everything saved on the device',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -57,12 +58,13 @@ export const meta: DemoMeta = {
       'مخطط التجديد: مواعيد الجذور والأظافر الجل والحواجب من آخر زيارة',
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
+      'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
     ],
   },
-  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline'],
+  views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy'],
   pages: {
-    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app'],
-    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت'],
+    en: ['Home', 'Services & bridal', 'Team', 'Gift cards', 'Book', 'My bookings', 'Aftercare', 'Look board', 'Group visit', 'Refresh planner', 'Comfort settings', 'Offline app', 'Privacy centre'],
+    ar: ['الرئيسية', 'الخدمات والعرائس', 'الفريق', 'بطاقات الهدايا', 'الحجز', 'حجوزاتي', 'العناية بعد الزيارة', 'لوحة الإطلالات', 'زيارة جماعية', 'مخطط التجديد', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
   },
   palette: [
     { name: { en: 'Plum ink', ar: 'برقوقي داكن' }, hex: '#4a1f3d' },
