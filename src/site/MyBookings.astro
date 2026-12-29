@@ -2,6 +2,7 @@
 import { content, type Lang } from './content';
 import Icon from './Icon.astro';
 import { strings as refresh } from '../features/refresh-planner/strings';
+import { en as pearlEn, ar as pearlAr } from '../features/pearl-rewards/strings';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -23,6 +24,7 @@ const M = content[lang].my;
         <strong data-lu-my-points>0</strong>
       </div>
       <p class="lu-hint">{M.pointsRule}</p>
+      <a class="lu-btn lu-btn--line" href="#/pearls">{(lang === 'ar' ? pearlAr : pearlEn).link}</a>
     </div>
 
     <p class="lu-hint" aria-live="polite" data-lu-my-count></p>
