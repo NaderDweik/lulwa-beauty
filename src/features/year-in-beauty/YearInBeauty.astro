@@ -1,0 +1,130 @@
+---
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+<section class="lu-view kt-view" data-view="year" aria-labelledby="lu-h-year" hidden>
+  <div class="lu-wrap" data-yb data-lang={lang} data-copy={JSON.stringify(s)}>
+    <p class="lu-kicker">{s.kicker}</p>
+    <h1 class="lu-h2" id="lu-h-year" tabindex="-1">{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+
+    <div class="lu-yb-layout">
+      <figure class="lu-yb-figure">
+        <canvas class="lu-yb-canvas" data-yb-canvas width="1080" height="1350" role="img" aria-label={s.title}></canvas>
+      </figure>
+
+      <div class="kt-card">
+        <label class="kt-field">{s.year}
+          <select data-yb-year></select>
+        </label>
+        <p class="lu-yb-sample" data-yb-sample hidden>{s.sampleBadge}</p>
+        <p class="lu-hint" data-yb-note></p>
+        <ul class="kt-list lu-yb-list" data-yb-list></ul>
+        <button class="lu-btn lu-btn--plum" type="button" data-yb-download>{s.download}</button>
+        <p class="kt-status" role="status" data-yb-status></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .lu-yb-layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; padding-bottom: clamp(48px, 8vw, 96px); }
+  .lu-yb-figure { margin: 0; }
+  .lu-yb-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1080 / 1350; border-radius: 18px; box-shadow: 0 24px 40px -28px var(--ink); }
+  .lu-yb-list strong { font-family: 'Cormorant Garamond', 'El Messiri', serif; font-size: 1.5rem; font-weight: 600; color: var(--accent); }
+  .lu-yb-list li { justify-content: flex-start; align-items: baseline; gap: 12px; }
+  .lu-yb-sample { display: inline-block; margin: 0 0 12px; padding: 4px 14px; border-radius: 999px; border: 1px solid currentColor; font-size: 14px; font-weight: 700; }
+  @media (max-width: 760px) { .lu-yb-layout { grid-template-columns: 1fr; } .lu-yb-canvas { max-width: 340px; margin-inline: auto; } }
+</style>
+
+<script>
+  import { en, ar } from './strings';
+  import { recapFor, yearChoices } from './logic';
+  import { paintRecap, toBlob } from './paint';
+  import { BOARD_KEY_NAME, parseBoard } from '../look-board/logic';
+  import { loadBookings } from '../../site/bookings';
+  import { content, fill, type Lang } from '../../site/content';
+  import { meta } from '../../site/meta';
+
+  const root = document.querySelector<HTMLElement>('[data-yb]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.dataset.lang as Lang;
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const C = content[lang];
+    const el = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[data-yb-${n}]`)!;
+    const [canvas, year, sample, note, list, download, status] = [
+      el<HTMLCanvasElement>('canvas'), el<HTMLSelectElement>('year'), el('sample'), el('note'),
+      el<HTMLUListElement>('list'), el<HTMLButtonElement>('download'), el('status'),
+    ];
+    let run = 0;
+
+    const board = () => {
+      try { return parseBoard(JSON.parse(localStorage.getItem(BOARD_KEY_NAME) ?? 'null')); } catch { return []; }
+    };
+
+    const render = async () => {
+      const now = new Date();
+      const choices = yearChoices(now);
+      const keep = Number(year.value) || choices[0];
+      year.replaceChildren(...choices.map((y) => new Option(String(y), String(y))));
+      year.value = String(choices.includes(keep) ? keep : choices[0]);
+
+      const recap = recapFor(loadBookings(), board(), Number(year.value), now);
+      const topName = recap.topService ? C.svc[recap.topService].name : null;
+      sample.hidden = !recap.sample;
+      note.textContent = recap.sample ? fill(s.note, { year: recap.year }) : s.realNote;
+
+      const stats = [
+        { num: String(recap.visits), label: s.stats.visits },
+        { num: String(Math.round(recap.spend)), label: s.stats.spent },
+        { num: String(recap.looks), label: s.stats.looks },
+        { num: topName ?? s.cardNone, label: s.stats.top },
+      ];
+      list.replaceChildren(...stats.map((st) => {
+        const li = document.createElement('li');
+        const strong = document.createElement('strong');
+        strong.textContent = st.num;
+        li.append(strong, document.createTextNode(st.label));
+        return li;
+      }));
+
+      const mine = ++run;
+      const label = fill(s.label, { year: recap.year, visits: recap.visits, spent: Math.round(recap.spend), looks: recap.looks, top: topName ?? s.cardNone });
+      canvas.setAttribute('aria-label', label);
+      try {
+        await paintRecap(canvas, {
+          lang, copy: s, recap, brand: meta.name[lang], domain: meta.domain, topName,
+        });
+      } catch {
+        if (mine === run) status.textContent = s.failed;
+      }
+    };
+
+    download.addEventListener('click', async () => {
+      status.textContent = s.downloading;
+      try {
+        const blob = await toBlob(canvas);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `lulwa-beauty-${year.value}.png`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = s.done;
+      } catch {
+        status.textContent = s.failed;
+      }
+    });
+
+    year.addEventListener('change', () => { void render(); });
+    void render();
+    window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/year')) void render(); });
+  }
+</script>
