@@ -42,6 +42,7 @@ export const meta: DemoMeta = {
       'Pearl rewards: points from finished visits, a string of pearls by tier, one birthday treat a year',
       'Year in beauty: a recap card you can download, with your visits, spending and looks',
       'Salon classes: live places for the next two weeks, from the site\'s own API',
+      'Session booking with a code in one short form',
     ],
     ar: [
       'سلّة خدمات مع مجموع حيّ للوقت والسعر',
@@ -67,6 +68,7 @@ export const meta: DemoMeta = {
       'مكافآت اللؤلؤ: نقاط من الزيارات المنتهية، وعقد لؤلؤ حسب المستوى، وعلاج واحد في عيد الميلاد كل سنة',
       'سنتكِ في الجمال: بطاقة تذكارية قابلة للتحميل، بزياراتكِ ومصروفكِ وإطلالاتكِ',
       'دروس الصالون: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
+      'حجز الجلسات بنموذج قصير مع رمز للحجز',
     ],
   },
   views: ['', 'services', 'team', 'gift', 'book', 'my', 'care', 'board', 'group', 'refresh', 'comfort', 'offline', 'privacy', 'shelf', 'pearls', 'year', 'sessions'],
